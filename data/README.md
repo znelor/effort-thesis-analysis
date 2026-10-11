@@ -26,7 +26,7 @@ data/
 ### participant_metadata.csv
 
 One row per participant (31), kept by the experimenter outside the study app. Read by
-`effortlib::load_participant_metadata()` / `load_anthropometrics()` and used in `12_capacity_anthropometrics`.
+`effortlib::load_participant_metadata()` / `load_anthropometrics()` and used in `analyses/exploratory/06_capacity_anthropometrics`.
 
 | column | content |
 |---|---|
@@ -39,7 +39,7 @@ One row per participant (31), kept by the experimenter outside the study app. Re
 
 Transcribed from the experimenter payment log. Columns: `id` (= study_id), `upload_id`, `spent_eur` (amount paid),
 `note` (participant-level notes, e.g. calibration or device problems; read by `effortlib::quality_flag_sets()` for
-`14_sensitivity_exclusions`). Contact details are not stored.
+`analyses/exploratory/07_sensitivity_exclusions`). Contact details are not stored.
 
 **Run links.** 99001-99024 link to runs through `source_upload_id` (and the log agrees). 99025-99031 are **mapped by
 chronological order, confirmed by Lorenz**, to runs 372-378: study ids were issued chronologically, run start times

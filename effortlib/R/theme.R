@@ -1,4 +1,4 @@
-## Shared figure style (thesis v3-v5): Okabe-Ito palette, Open Sans, classic theme, whisker boxes ----------
+## Shared figure style (thesis figures): Okabe-Ito palette, Open Sans, classic theme, whisker boxes ----------
 
 FONT <- "Open Sans"
 mod_cols <- c(tap = "#0072B2", grip = "#D55E00")      # Okabe-Ito blue / vermillion

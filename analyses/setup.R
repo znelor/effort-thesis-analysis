@@ -1,10 +1,11 @@
 ## Common set-up sourced by every R analysis script:
-##   source(file.path(dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])), "..", "setup.R"))
+##   source(file.path(dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])), "..", "..", "setup.R"))
 ## Loads effortlib from <repo>/effortlib (pkgload; falls back to an installed copy), the modelling/plotting
 ## packages, sets the thesis figure theme, and defines `out` (= <analysis folder>/out).
 local({
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])))
-  lib <- normalizePath(file.path(here, "..", "..", "effortlib"), mustWork = FALSE)
+  lib <- here; while (!file.exists(file.path(lib, "effortlib", "DESCRIPTION")) && dirname(lib) != lib) lib <- dirname(lib)
+  lib <- file.path(lib, "effortlib")
   if (requireNamespace("pkgload", quietly = TRUE) && file.exists(file.path(lib, "DESCRIPTION"))) {
     suppressPackageStartupMessages(pkgload::load_all(lib, quiet = TRUE, export_all = FALSE, helpers = FALSE))
   } else suppressPackageStartupMessages(library(effortlib))
