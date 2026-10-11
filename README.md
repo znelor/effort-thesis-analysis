@@ -1,10 +1,6 @@
 # Effort valuation in gripping and tapping - thesis analysis code
 
-Analysis code for Lorenz's master's thesis *[TODO: thesis title]*. Thirty-one adults made 60 core choices per task
-between a lower-demand option with fewer coins and a higher-demand option with more coins, once in a **grip task**
-(portable handgrip device) and once in a **tapping task** (smartphone), with effort expressed relative to individually
-calibrated capacity, and performed the chosen action after every choice (within-person design, task order
-counterbalanced). Hypotheses: larger rewards increase (H1) and larger efforts decrease (H2) choices of the
+Hypotheses: larger rewards increase (H1) and larger efforts decrease (H2) choices of the
 higher-demand option; the effort-to-reward exchange rate k = -b_E/b_R is higher for gripping than for tapping (H3).
 
 This repository contains **code only**. No participant data, outputs, or the study app (source or credentials) are included.
