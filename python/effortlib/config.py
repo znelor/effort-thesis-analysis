@@ -53,3 +53,12 @@ def out_dir(script=None, sub=None) -> Path:
     """<folder of the running script>/out[/sub], created if needed."""
     base = Path(script or sys.argv[0]).resolve().parent / 'out'
     d = base / sub if sub else base; d.mkdir(parents=True, exist_ok=True); return d
+
+def fig_dir(script=None, sub=None) -> Path:
+    """<repo>/output/<same path as below analyses/>[/sub] for figures (tracked in git), created if needed."""
+    here = Path(script or sys.argv[0]).resolve().parent; root = Path(repo_root()).resolve()
+    try: rel = here.relative_to(root / 'analyses')
+    except ValueError: rel = Path(here.name)
+    d = root / 'output' / rel
+    if sub: d = d / sub
+    d.mkdir(parents=True, exist_ok=True); return d

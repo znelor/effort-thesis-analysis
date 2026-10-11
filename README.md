@@ -3,7 +3,7 @@
 Hypotheses: larger rewards increase (H1) and larger efforts decrease (H2) choices of the
 higher-demand option; the effort-to-reward exchange rate k = -b_E/b_R is higher for gripping than for tapping (H3).
 
-This repository contains **code only**. No participant data, outputs, or the study app (source or credentials) are included.
+This repository contains the code and the thesis figures (in `output/`). No participant data, tables, model fits, or the study app (source or credentials) are included.
 
 ## Layout
 
@@ -14,7 +14,8 @@ analyses/base/        core thesis analyses (cohort, familiarisation, H1-H3 choic
                       effort-slope difference, fatigue) and the final thesis figures
 analyses/exploratory/ robustness, bootstrap, per-person, SV models, execution, capacity, sensitivity, sampling rate
                       each analysis folder: README (question, inputs, outputs, thesis section), script(s), out/ (git-ignored)
-analyses/setup.R  sourced by every R script: loads effortlib from this repository, sets the theme, defines out/
+analyses/setup.R  sourced by every R script: loads effortlib from this repository, sets the theme, defines out/ and figs
+output/           figures only (PDF/PNG/SVG), same structure as analyses/: output/base/<analysis>/, output/exploratory/<analysis>/
 data/             put the data here (git-ignored except README.md) - see data/README.md
 config.yml        data folder and data layout settings
 run_all.sh        runs everything in dependency order
@@ -41,7 +42,8 @@ run_all.sh        runs everything in dependency order
 
 ## Running
 
-Each script writes to `out/` inside its own folder. Run single analyses with e.g.
+Each script writes tables and model fits to `out/` inside its own folder (git-ignored) and figures to the matching
+`output/<base|exploratory>/<analysis>/` folder at the repository root (tracked; see [`output/`](#output)). Run single analyses with e.g.
 `Rscript analyses/base/02_familiarisation/subjective_objective.R` (from any directory), or everything with
 `./run_all.sh` (with `PYTHON=.venv/bin/python`). Analyses that read another analysis' outputs stop with a message
 naming the analysis to run first. The first run parses the raw uploads once (several minutes) and caches the
@@ -62,7 +64,7 @@ follow-ups, and appendix material. Figures are numbered as in the thesis; all ar
 | `04_choice_behaviour` - choice summaries, choice time and conflict, changes of mind | `choice_summaries.csv`, `choice_pp.csv`, `choice_trials.csv` | 4.4; Table 4.3 |
 | `05_effort_slope_difference` - effort x task interaction and task-specific slopes in RV1-RV7; RV1 interaction parameterisation | `effort_slope_difference.csv`, `rv1_interaction_parameterisation.csv` | 4.7; Tables 4.5, A1, A2 |
 | `06_fatigue` - fatigue by task and order, relative to own minimum, phases, task switch, timing | `fatigue_reports.csv`, `fatigue_transitions.csv`, `fatigue_models.rds` | 4.10 |
-| `07_figures` - final thesis figures, one script per figure | `out/fig4_01_*` ... `out/fig4_13_*`, `out/figA1_*` | Figs. 4.1-4.13, A1 |
+| `07_figures` - final thesis figures, one script per figure | `output/base/07_figures/fig4_01_*` ... `fig4_13_*`, `figA1_*` | Figs. 4.1-4.13, A1 |
 
 ### `analyses/exploratory/`
 
@@ -84,6 +86,14 @@ plots (listed in its README), so it runs last. `run_all.sh` respects this order.
 ## Not included
 
 - The study app (Flutter) and handgrip firmware, and any API tokens or server credentials.
-- Participant data and all outputs (git-ignored: `data/*`, `*.csv`, `*.rds`, `*.json.gz`, `*.sqlite`, `out/`, `cache/`).
+- Participant data and all outputs except the figures in `output/` (git-ignored: `data/*`, `*.csv`, `*.rds`, `*.json.gz`, `*.sqlite`, `out/`, `cache/`).
 - Material used only to check the earlier draft (reproduction of the draft's GLMM table, covariate-variant search for
   M3/M4, superseded figure versions); the current models give the same numbers through `base/03` and `base/05`.
+
+## `output/`
+
+`output/` mirrors `analyses/` (`output/base/<analysis>/`, `output/exploratory/<analysis>/`) and holds the figures each
+analysis produces, as vector PDF and 300-dpi PNG. Figure code saves there via `save_fig()` / `save2()` (R) or
+`effortlib.fig_dir()` (Python), so re-running a script updates the committed figure. Only `*.png`, `*.pdf` and `*.svg`
+are tracked in `output/` (see `.gitignore`); tables, model fits and anything participant-level stay in the git-ignored
+`out/` folders. Currently only `base/07_figures` produces figures; the other folders are placeholders (`.gitkeep`).

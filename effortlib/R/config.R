@@ -77,6 +77,16 @@ out_dir <- function(sub = NULL) {
   dir.create(d, FALSE, TRUE); d
 }
 
+#' Figure folder of the running analysis: <repo>/output/<same path as below analyses/>[/sub], created if needed.
+#' Figures (PDF/PNG/SVG) go here and are tracked in git; tables and model fits stay in the git-ignored out/.
+fig_dir <- function(sub = NULL) {
+  root <- normalizePath(repo_root()); here <- normalizePath(script_dir())
+  base <- file.path(root, "analyses")
+  rel <- if (startsWith(here, paste0(base, "/"))) substring(here, nchar(base) + 2) else basename(here)
+  d <- file.path(root, "output", rel); if (!is.null(sub)) d <- file.path(d, sub)
+  dir.create(d, FALSE, TRUE); d
+}
+
 #' Path to an output of another analysis; stops with a hint if that analysis has not been run
 analysis_output <- function(analysis, file, must_exist = TRUE) {
   p <- file.path(repo_root(), "analyses", analysis, "out", file)

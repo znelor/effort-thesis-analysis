@@ -5,7 +5,7 @@ Figures 3.1-3.2 (session flow, app screens) are drawings/screenshots and not pro
 
 **Thesis.** Figures 4.1-4.13 and A1
 
-**Scripts** (run from anywhere after the analyses they read; outputs - PDF (cairo) and 300-dpi PNG - go to `out/`, git-ignored).
+**Scripts** (run from anywhere after the analyses they read; outputs - PDF (cairo) and 300-dpi PNG - go to `output/base/07_figures/` at the repository root, tracked in git).
 `fig_helpers.R` holds the shared helpers (style of Figs. 4.4 and 4.6-4.8/A1, raincloud and scatter panels); the
 other figures use `effortlib::theme_effort()`.
 

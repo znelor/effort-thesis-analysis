@@ -14,8 +14,8 @@ use_effort_style <- function() invisible(theme_set(theme_effort()))
 
 tagit <- function(p) p + patchwork::plot_annotation(tag_levels = "A") & theme(plot.tag = element_text(face = "bold", size = 12, family = FONT))
 
-#' Save a figure as vector PDF (cairo) and 300-dpi PNG (ragg) into dir (default: the analysis' out/ folder)
-save_fig <- function(p, name, w, h, dir = out_dir()) {
+#' Save a figure as vector PDF (cairo) and 300-dpi PNG (ragg) into dir (default: <repo>/output/<analysis>, see fig_dir())
+save_fig <- function(p, name, w, h, dir = fig_dir()) {
   dir.create(dir, FALSE, TRUE)
   ggsave(file.path(dir, paste0(name, ".pdf")), p, width = w, height = h, device = grDevices::cairo_pdf)
   dev <- if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else "png"

@@ -19,6 +19,14 @@ cache/
 *.pdf
 *.png
 Rplots.pdf
+# output/ mirrors analyses/ and holds the figures only (PDF/PNG/SVG); nothing else in it is tracked
+output/**
+!output/**/
+!output/**/*.png
+!output/**/*.pdf
+!output/**/*.svg
+!output/**/.gitkeep
+!output/README.md
 
 # ---- Environments / tooling ----
 .venv/
