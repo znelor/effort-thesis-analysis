@@ -25,8 +25,11 @@ fit1 <- function(i) {
         data.table(bR_tap = b[["R_t"]], p_R_tap = 2 * pnorm(-abs(z[["R_t"]])), bR_grip = b[["R_g"]], p_R_grip = 2 * pnorm(-abs(z[["R_g"]])),
                    bE_tap = b[["E_t"]], p_E_tap = 2 * pnorm(-abs(z[["E_t"]])), bE_grip = b[["E_g"]], p_E_grip = 2 * pnorm(-abs(z[["E_g"]]))))
 }
-res <- rbindlist(mclapply(seq_len(nrow(jobs)), fit1, mc.cores = as.integer(Sys.getenv("EFFORT_CORES", "8")), mc.preschedule = FALSE))
-fwrite(res, file.path(out, "sensitivity_choice_models.csv"))
+cf_csv <- file.path(out, "sensitivity_choice_models.csv")
+if (file.exists(cf_csv) && !"refit" %in% commandArgs(TRUE)) { res <- fread(cf_csv); cat("(choice models read from", cf_csv, "; pass 'refit' to refit)\n") } else {
+  res <- rbindlist(mclapply(seq_len(nrow(jobs)), fit1, mc.cores = as.integer(Sys.getenv("EFFORT_CORES", "8")), mc.preschedule = FALSE))
+  fwrite(res, cf_csv)
+}
 cat("\nH1/H2 slopes (Wald p) per task:\n"); print(res[, .(set, spec, n, bR_tap, p_R_tap, bR_grip, p_R_grip, bE_tap, p_E_tap, bE_grip, p_E_grip)], digits = 3)
 cat("\nExchange-rate ratio and effort-slope difference (E_g - E_t = E:G of M1/M2 for RV1/RV2):\n")
 print(res[, .(set, spec, n, k_tap, k_grip, ratio_grip_tap, ratio_lo, ratio_hi, p_ratio = p_wald_logratio, EG, p_EG, singular)], digits = 3)
