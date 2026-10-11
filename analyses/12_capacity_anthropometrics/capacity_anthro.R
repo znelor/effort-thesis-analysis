@@ -9,12 +9,12 @@ qp <- dcast(q[section == "post" & item != "comments"], upload_id ~ item, value.v
 rs <- load_table("run_summary")
 pp <- merge(cal, qb[, .(upload_id, age = as.numeric(age), sex, handedness, hand_use = as.numeric(hand_use_level), tap_exp = as.numeric(tapping_experience_level))], by = "upload_id")
 ## Hand span and compensation come from <data>/participant_metadata.csv (see data/README.md), linked to runs via
-## source_upload_id. `Rscript capacity_anthro.R chrono` additionally assigns the unlinked rows to the remaining runs in
-## chronological order (sensitivity analysis; outputs get the suffix _chrono). Hand span enlarges the Holm family.
+## source_upload_id and <data>/experimenter_log.csv (authoritative run links and payments). `chrono` (assumed
+## chronological links) is only needed without the log. Hand span enlarges the Holm family.
 chrono <- "chrono" %in% commandArgs(TRUE); sfx <- if (chrono) "_chrono" else ""
 an <- load_anthropometrics(assume_chronological = chrono)
 if (is.null(an)) cat("No participant_metadata.csv / anthropometrics.csv found - hand-span analyses skipped.\n") else
-  cat("Hand span linked for", nrow(an), "of", length(cohort_ids()), "analysed runs", if (chrono) "(incl. chronological assignment)" else "(source_upload_id only)", "\n")
+  cat("Hand span linked for", nrow(an), "of", length(cohort_ids()), "analysed runs", if (chrono) "(incl. assumed chronological links)" else "(metadata + experimenter log)", "\n")
 pp <- merge(pp, rs[, .(upload_id, task_order)], by = "upload_id")
 cat("N =", nrow(pp), "\nAge: mean", round(mean(pp$age), 1), "SD", round(sd(pp$age), 1), "median", median(pp$age), "range", paste(range(pp$age), collapse = "-"), "\n")
 print(table(pp$sex)); print(table(pp$handedness)); print(table(pp$hand_use)); print(table(pp$tap_exp))
@@ -77,13 +77,18 @@ m2 <- lm(log_ratio ~ scale(log_gcap) + scale(log_tcap) + scale(age) + male, o); 
 ## post questionnaire
 cat("\nPost questionnaire (n = 30):\n"); for (v in c("more_effortful_modality", "more_difficult_modality", "more_fatiguing_modality", "more_engaging_modality")) print(table(qp[[v]]))
 cat("Overall fatigue:", round(mean(as.numeric(qp$overall_fatigue)), 1), "SD", round(sd(as.numeric(qp$overall_fatigue)), 1), "; motivation:", round(mean(as.numeric(qp$overall_motivation)), 1), "SD", round(sd(as.numeric(qp$overall_motivation)), 1), "\n")
-## compensation (participant_metadata.csv: spent_eur = amount paid; not linked to the app for every row)
+## compensation: amount paid (experimenter log, overrides participant_metadata.csv) vs performance bonus.
+## App rule (reward_summary of completed runs): bonus = 5 EUR x earned points / 764 (maximum possible points), rounded
+## to the nearest 0.50; recomputed from the trial table because runs 374-378 lack the end-of-run summary.
 pm <- load_participant_metadata()
 if (!is.null(pm) && "spent_eur" %in% names(pm)) {
-  cat("\n=== Compensation (spent_eur) ===\nRows with amount:", sum(!is.na(pm$spent_eur)), "of", nrow(pm), "; mean", round(mean(pm$spent_eur, na.rm = TRUE), 2),
-      "SD", round(sd(pm$spent_eur, na.rm = TRUE), 2), "median", median(pm$spent_eur, na.rm = TRUE), "range", paste(range(pm$spent_eur, na.rm = TRUE), collapse = "-"), "EUR\n")
-  cb <- merge(pm[!is.na(source_upload_id), .(upload_id = source_upload_id, spent_eur)], rs[, .(upload_id, bonus_euros)], by = "upload_id")
-  cb[, base := spent_eur - bonus_euros]; cat("Linked rows: spent - app bonus:\n"); print(cb[, .N, by = base])
-  cat("App bonus (run_summary, n =", sum(!is.na(rs$bonus_euros)), "): mean", round(mean(rs$bonus_euros, na.rm = TRUE), 2), "range", paste(range(rs$bonus_euros, na.rm = TRUE), collapse = "-"), "\n")
+  cat("\n=== Compensation ===\nPaid (n =", sum(!is.na(pm$spent_eur)), "): mean", round(mean(pm$spent_eur, na.rm = TRUE), 2), "SD", round(sd(pm$spent_eur, na.rm = TRUE), 2),
+      "median", median(pm$spent_eur, na.rm = TRUE), "range", paste(range(pm$spent_eur, na.rm = TRUE), collapse = "-"), "EUR\n")
+  pts <- load_trials()[, .(points = sum(reward_earned_coins, na.rm = TRUE)), by = upload_id]
+  pts[, bonus_rule := round(5 * points / 764 * 2) / 2]
+  cb <- merge(merge(pm[!is.na(upload_id), .(study_id, upload_id, spent_eur)], pts, by = "upload_id"), rs[, .(upload_id, bonus_app = bonus_euros)], by = "upload_id", all.x = TRUE)
+  cat("Recomputed bonus equals app bonus where recorded:", cb[!is.na(bonus_app), all(bonus_rule == bonus_app)], "(n =", sum(!is.na(cb$bonus_app)), ")\n")
+  cb[, base := spent_eur - bonus_rule]; cat("Paid minus bonus (base):\n"); print(cb[, .(n = .N, ids = paste(study_id, collapse = ",")), by = base][order(base)][, ids := ifelse(n > 5, "...", ids)])
+  cat("Bonus: mean", round(mean(cb$bonus_rule), 2), "SD", round(sd(cb$bonus_rule), 2), "range", paste(range(cb$bonus_rule), collapse = "-"), "EUR\n")
 }
 sink()

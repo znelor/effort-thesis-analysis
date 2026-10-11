@@ -6,6 +6,8 @@
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 
+- `connection_check.py` - per-trial transport diagnostics (duplicates, loss, arrival intervals, gaps) to check notes about connection changes; there is no connection-type field in the raw data
+  `python analyses/13_sampling_rate/connection_check.py <upload_id> [reference ids]`
 - `sampling_rate.py` - (analysis/01c_sampling_rate.py)
   `python analyses/13_sampling_rate/sampling_rate.py`
 

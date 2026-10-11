@@ -10,3 +10,4 @@ export(read_upload, upload_run, force_samples, raw_trial_features, tap_trial_tim
 export(prepare_trials, core_trials, prepare_fatigue, core_for_models)
 export(FONT, mod_cols, mod_labels, theme_effort, use_effort_style, tagit, save_fig, bstats, outl, geom_whiskerbox, est_panel, ci_lmer)
 export(exchange_rate, cluster_bootstrap, holm_table)
+export(load_experimenter_log, quality_flag_sets)

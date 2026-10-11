@@ -47,33 +47,60 @@ cohort_ids <- local({
   }
 })
 
-#' Participant metadata kept outside the app (<data>/participant_metadata.csv): study_id, spent_eur (compensation paid),
-#' hand_span_cm, source_upload_id (link to the app run; may be empty). Returns NULL if the file is absent.
+#' Experimenter log (<data>/experimenter_log.csv; authoritative for payments and the run link): id (= study_id),
+#' upload_id, spent_eur, note (participant-level quality notes). Returns NULL if absent.
+load_experimenter_log <- function(dir = NULL, file = "experimenter_log.csv") {
+  p <- file.path(data_dir(dir), file)
+  if (!file.exists(p)) return(NULL)
+  x <- fread(p, colClasses = list(character = "note")); stopifnot(all(c("id", "upload_id", "spent_eur", "note") %in% names(x)))
+  x[is.na(note), note := ""][]
+}
+
+#' Participant metadata (<data>/participant_metadata.csv: study_id, spent_eur, hand_span_cm, source_upload_id) merged
+#' with the experimenter log when present: the log supplies upload_id (must agree with source_upload_id where both
+#' exist) and the paid amount (spent_eur; the log overrides the metadata file), plus `note`. Returns NULL if absent.
 load_participant_metadata <- function(dir = NULL, file = "participant_metadata.csv") {
   p <- file.path(data_dir(dir), file)
   if (!file.exists(p)) return(NULL)
-  x <- fread(p); stopifnot(all(c("study_id", "source_upload_id") %in% names(x))); x[]
+  x <- fread(p); stopifnot(all(c("study_id", "source_upload_id") %in% names(x)))
+  x[, upload_id := as.integer(source_upload_id)]; x[, mapping := ifelse(is.na(upload_id), NA_character_, "metadata")]
+  lg <- load_experimenter_log(dir)
+  if (!is.null(lg)) {
+    x <- merge(x, lg[, .(study_id = id, log_upload_id = as.integer(upload_id), log_spent = spent_eur, note)], by = "study_id", all.x = TRUE)
+    bad <- x[!is.na(upload_id) & !is.na(log_upload_id) & upload_id != log_upload_id]
+    if (nrow(bad)) stop("experimenter_log.csv and participant_metadata.csv disagree on upload_id for study_id ", paste(bad$study_id, collapse = ", "))
+    x[is.na(upload_id) & !is.na(log_upload_id), `:=`(upload_id = log_upload_id, mapping = "experimenter log")]
+    x[, spent_eur_metadata := spent_eur]; x[!is.na(log_spent), spent_eur := log_spent]
+    x[, c("log_upload_id", "log_spent") := NULL]
+  }
+  x[]
 }
 
-#' Anthropometrics per analysed run (upload_id + measures, currently hand_span_cm), from participant_metadata.csv
-#' (or a legacy anthropometrics.csv with an upload_id column). Rows without source_upload_id are dropped unless
-#' assume_chronological = TRUE, which assigns them, in study_id order, to the cohort runs without a mapped row in
-#' order of run start time (study ids were issued chronologically). That assumption is NOT applied by default.
+#' Anthropometrics per analysed run (upload_id + measures, currently hand_span_cm). Run links come from
+#' source_upload_id and the experimenter log. assume_chronological = TRUE additionally assigns rows still without
+#' a link, in study_id order, to unlinked cohort runs in order of run start (only needed without the log).
 load_anthropometrics <- function(dir = NULL, assume_chronological = FALSE, measures = "hand_span_cm") {
   m <- load_participant_metadata(dir)
   if (is.null(m)) {
     p <- file.path(data_dir(dir), "anthropometrics.csv"); if (!file.exists(p)) return(NULL)
     x <- fread(p); return(x[upload_id %in% cohort_ids(dir)])
   }
-  m <- copy(m)[, upload_id := as.integer(source_upload_id)]
-  if (assume_chronological) {
+  if (assume_chronological && anyNA(m$upload_id)) {
     co <- load_cohort(dir)[upload_id %in% cohort_ids(dir)][order(started_at)]
-    free <- setdiff(co$upload_id, m$upload_id)
-    todo <- m[is.na(upload_id)][order(study_id), study_id]
-    if (length(todo) != length(free)) stop("Cannot assign chronologically: ", length(todo), " unmapped rows vs ", length(free), " unmapped runs")
-    m[match(todo, study_id), upload_id := free]
-    m[, mapping := ifelse(is.na(source_upload_id), "chronological (assumed)", "source_upload_id")]
+    free <- setdiff(co$upload_id, m$upload_id); todo <- m[is.na(upload_id)][order(study_id), study_id]
+    if (length(todo) != length(free)) stop("Cannot assign chronologically: ", length(todo), " unlinked rows vs ", length(free), " unlinked runs")
+    m[match(todo, study_id), `:=`(upload_id = free, mapping = "chronological (assumed)")]
   }
   m <- m[!is.na(upload_id) & upload_id %in% cohort_ids(dir)]
   m[, c("upload_id", intersect(measures, names(m))), with = FALSE]
+}
+
+#' Exclusion sets for sensitivity analyses, as upload_ids (participant notes themselves stay in the git-ignored log):
+#' a = 99023; b = calibration-related notes (99002, 99006, 99013, 99023); c = every participant with a
+#' non-payment note in the experimenter log.
+quality_flag_sets <- function(dir = NULL) {
+  lg <- load_experimenter_log(dir); if (is.null(lg)) stop("experimenter_log.csv not found")
+  id2u <- function(i) lg[id %in% i, upload_id]
+  flagged <- lg[nzchar(note) & !grepl("^paid from external budget$", note), id]
+  list(a_99023 = id2u(99023), b_calibration = id2u(c(99002, 99006, 99013, 99023)), c_all_flagged = id2u(flagged))
 }

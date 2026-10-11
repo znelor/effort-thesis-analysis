@@ -60,7 +60,8 @@ result in `cache/` (git-ignored).
 | `10_execution` | grip force at target and execution time by phase; tapping time to criterion | `grip_force_by_target_phase.csv`, `exec_time_by_target_phase.csv` | 4.11; Fig. 4.12; Table A4 |
 | `11_sv_models` | hierarchical SV models (linear/parabolic/exponential/hyperbolic, +bias), iBIC, CV, parameter/model recovery, common-prior test (Python) | `sv_model_comparison.csv`, `sv_fits.csv`, `sv_common_prior.csv` | 4.9; Table 4.6; Fig. 4.9 |
 | `12_capacity_anthropometrics` | absolute capacity, sex, hand span, compensation, person-level correlations (Holm) | `capacity_correlations.csv`, `person_level_v5.csv` | 4.12; Fig. 4.13 |
-| `13_sampling_rate` | grip sensor sampling rate, packet loss, duplicates (Python) | `grip_sampling_rate.csv` | 3.2 |
+| `13_sampling_rate` | grip sensor sampling rate, packet loss, duplicates; per-trial transport check (Python) | `grip_sampling_rate.csv`, `connection_check_<id>.csv` | 3.2 |
+| `14_sensitivity_exclusions` | key results without participants flagged in the experimenter log | `sensitivity_choice_models.csv`, `sensitivity_familiarisation.csv` | 4.8, 5.5 |
 | `figures` | final v3/v4/v5 figure scripts | `out/v3`, `out/v4`, `out/v5` | Chapter 4, Appendix A |
 
 Dependencies between analyses: 09 needs 03; 11 (`sv_person.R`) needs 05; 12 needs 05, 07, 09; `figures` needs the

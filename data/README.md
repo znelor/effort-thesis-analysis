@@ -31,20 +31,23 @@ One row per participant (31), kept by the experimenter outside the study app. Re
 | column | content |
 |---|---|
 | `study_id` | participant number 99001-99031, issued in chronological order of testing |
-| `spent_eur` | compensation actually paid (EUR); empty for 99026-99031 |
+| `spent_eur` | compensation (EUR); superseded by `experimenter_log.csv` (99025 was mis-entered as 15.00; 99026-99031 empty) |
 | `hand_span_cm` | hand span (cm), all 31 |
 | `source_upload_id` | `upload_id` of the participant's app run; empty for 99025-99031 |
 
-**Mapping status (11 Oct 2026).** 24 rows link to runs through `source_upload_id` (344-371). Rows 99025-99031 have no
-link; the unlinked analysed runs are 372-378. Lorenz states that study ids were issued chronologically, which would
-map 99025-99031 to 372-378 in order. Checks: run start times for 344-371 increase with study_id, and 372-378 all
-start after 371 in that order; sex and grip capacity fit the hand spans (the three largest spans, 21-23 cm, would
-go to the three male runs 374/375/377, which have the largest MVCs). **But** for the 24 linked rows
-`spent_eur - app bonus` is 10.00 EUR (22 rows) or 12.50 EUR (2 rows), whereas 99025 -> 372 would give 10.50 EUR
-(15.00 paid vs. 4.50 bonus), and 99026 has no amount although run 373 has a bonus (5.00). Because of this
-discrepancy the chronological mapping is **not applied by default**. It can be used as a sensitivity analysis:
-`load_anthropometrics(assume_chronological = TRUE)` or `Rscript analyses/12_capacity_anthropometrics/capacity_anthro.R chrono`.
-Once confirmed, enter the upload ids in `source_upload_id`; nothing else needs to change.
+### experimenter_log.csv (authoritative; never commit)
+
+Transcribed from the experimenter payment log. Columns: `id` (= study_id), `upload_id`, `spent_eur` (amount paid),
+`note` (participant-level notes, e.g. calibration or device problems; read by `effortlib::quality_flag_sets()` for
+`14_sensitivity_exclusions`). Contact details are not stored.
+
+**Run links.** 99001-99024 link to runs through `source_upload_id` (and the log agrees). 99025-99031 are **mapped by
+chronological order, confirmed by Lorenz**, to runs 372-378: study ids were issued chronologically, run start times
+of 344-378 increase with study id, and the paid amounts equal EUR 10.00 + the app's performance bonus for every
+participant (bonus = 5 x earned points / 764, rounded to 0.50; recomputed from the trial table for 374-378, whose
+end-of-run summary is missing), except 99020 and 99021 (EUR 12.50 base for prolonged sessions).
+`load_participant_metadata()` takes `upload_id` and `spent_eur` from this log and stops if it contradicts
+`source_upload_id`.
 
 A legacy `anthropometrics.csv` (`upload_id` + measures) is also accepted if `participant_metadata.csv` is absent.
 

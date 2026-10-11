@@ -30,4 +30,5 @@ P analyses/11_sv_models/sv_common_prior.py
 R analyses/11_sv_models/sv_person.R
 R analyses/12_capacity_anthropometrics/capacity_anthro.R
 P analyses/13_sampling_rate/sampling_rate.py
+R analyses/14_sensitivity_exclusions/sensitivity_flags.R
 for f in figures_v3 figures_v4_whisker figV1_familiarisation figV2_fatigue figV3_choice figV4_sv_models figV5_capacity; do R analyses/figures/$f.R; done
