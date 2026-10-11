@@ -2,18 +2,19 @@
 ## v5 item 5: absolute capacity (raw units), tap rate, anthropometrics/demographics; relations to choices, ratings, exchange rate
 source(file.path(dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])), "..", "setup.R"))  # effortlib, theme, out/
 suppressPackageStartupMessages(library(lmerTest)); 
-sink(file.path(out, "18_capacity_anthro.txt"), split = TRUE)
+chrono <- "chrono" %in% commandArgs(TRUE); sink(file.path(out, paste0("18_capacity_anthro", if (chrono) "_chrono" else "", ".txt")), split = TRUE)
 cal <- dcast(load_table("calibration"), upload_id ~ measure, value.var = "value")
 q <- load_table("questionnaire"); qb <- dcast(q[section == "baseline"], upload_id ~ item, value.var = "value")
 qp <- dcast(q[section == "post" & item != "comments"], upload_id ~ item, value.var = "value")
 rs <- load_table("run_summary")
 pp <- merge(cal, qb[, .(upload_id, age = as.numeric(age), sex, handedness, hand_use = as.numeric(hand_use_level), tap_exp = as.numeric(tapping_experience_level))], by = "upload_id")
-## TODO(hand size): hand length/width were not measured in the study. If collected later, put them in
-## <data>/anthropometrics.csv (upload_id, e.g. hand_length_mm, hand_width_mm); they are then merged here and
-## added to the person-level correlations below (note: this enlarges the Holm family).
-an <- load_anthropometrics()
-if (is.null(an)) cat("TODO: no anthropometrics.csv (hand size) found - hand-size analyses skipped.\n") else
-  cat("Anthropometrics merged:", paste(setdiff(names(an), "upload_id"), collapse = ", "), "\n")
+## Hand span and compensation come from <data>/participant_metadata.csv (see data/README.md), linked to runs via
+## source_upload_id. `Rscript capacity_anthro.R chrono` additionally assigns the unlinked rows to the remaining runs in
+## chronological order (sensitivity analysis; outputs get the suffix _chrono). Hand span enlarges the Holm family.
+chrono <- "chrono" %in% commandArgs(TRUE); sfx <- if (chrono) "_chrono" else ""
+an <- load_anthropometrics(assume_chronological = chrono)
+if (is.null(an)) cat("No participant_metadata.csv / anthropometrics.csv found - hand-span analyses skipped.\n") else
+  cat("Hand span linked for", nrow(an), "of", length(cohort_ids()), "analysed runs", if (chrono) "(incl. chronological assignment)" else "(source_upload_id only)", "\n")
 pp <- merge(pp, rs[, .(upload_id, task_order)], by = "upload_id")
 cat("N =", nrow(pp), "\nAge: mean", round(mean(pp$age), 1), "SD", round(sd(pp$age), 1), "median", median(pp$age), "range", paste(range(pp$age), collapse = "-"), "\n")
 print(table(pp$sex)); print(table(pp$handedness)); print(table(pp$hand_use)); print(table(pp$tap_exp))
@@ -43,14 +44,32 @@ o[, `:=`(logk_tap = ifelse(valid_k, log(k_tap), NA), logk_grip = ifelse(valid_k,
 cat("\nParticipants with positive conditional reward slopes in both tasks:", sum(o$valid_k), "\n")
 o <- merge(o, pp[, .(id = upload_id, log_gcap = log(sustained_grip_force_units), log_tcap = log(tap_response_vigor_taps), pct_mvc = sustained_grip_pct_mvc, age, male = as.numeric(sex == "male"), hand_use, tap_exp)], by = "id")
 preds <- c(log_gcap = "Grip capacity (log)", log_tcap = "Tapping capacity (log)", pct_mvc = "Sustained / peak grip (%)", age = "Age", male = "Male sex", hand_use = "Forceful hand activities", tap_exp = "Finger-dexterity activities")
-if (!is.null(an)) { o <- merge(o, setnames(copy(an), "upload_id", "id"), by = "id", all.x = TRUE); an_v <- setdiff(names(an), "upload_id"); preds <- c(preds, setNames(an_v, an_v)) }
+if (!is.null(an)) { o <- merge(o, setnames(copy(an), "upload_id", "id"), by = "id", all.x = TRUE); an_v <- setdiff(names(an), "upload_id"); preds <- c(preds, setNames(ifelse(an_v == "hand_span_cm", "Hand span (cm)", an_v), an_v)) }
 outs <- c(phard_tap = "P(higher-demand), tapping", phard_grip = "P(higher-demand), grip", rating_tap = "Mean rating, tapping", rating_grip = "Mean rating, grip",
           logk_tap = "log k, tapping", logk_grip = "log k, grip", log_ratio = "log(k grip / k tap)")
 cr <- rbindlist(lapply(names(preds), function(a) rbindlist(lapply(names(outs), function(b) { ok <- !is.na(o[[a]]) & !is.na(o[[b]])
   t <- suppressWarnings(cor.test(o[[a]][ok], o[[b]][ok], method = "spearman", exact = FALSE)); data.table(pred = preds[a], outcome = outs[b], n = sum(ok), rho = t$estimate, p = t$p.value) }))))
+if (!is.null(an)) {
+  cat("\n=== Hand span (cm) ===\n")
+  pm <- load_participant_metadata()
+  cat("All metadata rows: n =", sum(!is.na(pm$hand_span_cm)), " mean", round(mean(pm$hand_span_cm, na.rm = TRUE), 2), "SD", round(sd(pm$hand_span_cm, na.rm = TRUE), 2),
+      "range", paste(range(pm$hand_span_cm, na.rm = TRUE), collapse = "-"), "\n")
+  hs <- merge(pp[, .(upload_id, sex, gcap = sustained_grip_force_units, mvc = mvc_force_units, taps = tap_response_vigor_taps)], an, by = "upload_id")
+  cat("Linked to runs: n =", nrow(hs), " mean", round(mean(hs$hand_span_cm), 2), "SD", round(sd(hs$hand_span_cm), 2), "range", paste(range(hs$hand_span_cm), collapse = "-"), "\n")
+  print(hs[, .(n = .N, mean = round(mean(hand_span_cm), 2), sd = round(sd(hand_span_cm), 2), min = min(hand_span_cm), max = max(hand_span_cm)), by = sex])
+  tt <- t.test(hand_span_cm ~ sex, hs); cat("Welch t (male - female):", round(diff(tt$estimate), 2), "cm, 95% CI [", paste(round(-rev(tt$conf.int), 2), collapse = ", "), "], p =", signif(tt$p.value, 3), "\n")
+  for (v in c("mvc", "gcap", "taps")) { ct <- cor.test(hs$hand_span_cm, log(hs[[v]])); cat("Pearson r(hand span, log", v, ") =", round(ct$estimate, 2), "p =", signif(ct$p.value, 3), "\n") }
+  hb <- merge(o[, .(id, hand_span_cm, log_gcap, log_tcap, male)], ppk[, .(id, bE_tap, bE_grip)], by = "id")
+  hb <- merge(hb, pp[, .(id = upload_id, log_mvc = log(mvc_force_units))], by = "id")
+  ex <- c(log_mvc = "Peak grip MVC (log)", log_gcap = "Grip capacity (log)", log_tcap = "Tapping capacity (log)", male = "Male sex", bE_tap = "Effort slope, tapping (conditional)", bE_grip = "Effort slope, grip (conditional)")
+  cr <- rbind(cr, rbindlist(lapply(names(ex), function(b) { ok <- !is.na(hb$hand_span_cm) & !is.na(hb[[b]])
+    t <- suppressWarnings(cor.test(hb$hand_span_cm[ok], hb[[b]][ok], method = "spearman", exact = FALSE))
+    data.table(pred = "Hand span (cm)", outcome = ex[b], n = sum(ok), rho = t$estimate, p = t$p.value) })))
+}
 cr[, p_holm := p.adjust(p, "holm")]
+if (!is.null(an)) { cat("\nHand-span tests within the Holm family:\n"); print(cr[pred == "Hand span (cm)"][order(p)], digits = 3) }
 cat("\nSpearman correlations, person level (Holm over", nrow(cr), "tests):\n"); print(cr[order(p)], digits = 3)
-fwrite(cr, file.path(out, "capacity_correlations.csv")); fwrite(o, file.path(out, "person_level_v5.csv"))
+fwrite(cr, file.path(out, paste0("capacity_correlations", sfx, ".csv"))); fwrite(o, file.path(out, paste0("person_level_v5", sfx, ".csv")))
 ## modality-difference outcomes vs capacity balance: does relative grip strength explain grip-tap differences?
 o[, d_phard := phard_grip - phard_tap][, d_rating := rating_grip - rating_tap]
 m <- lm(d_phard ~ scale(log_gcap) + scale(log_tcap) + scale(age) + male, o); cat("\nlm: P(hard) grip - tap ~ capacities + age + sex:\n"); print(round(summary(m)$coefficients, 3)); cat("R2 =", round(summary(m)$r.squared, 3), "\n")
@@ -58,4 +77,13 @@ m2 <- lm(log_ratio ~ scale(log_gcap) + scale(log_tcap) + scale(age) + male, o); 
 ## post questionnaire
 cat("\nPost questionnaire (n = 30):\n"); for (v in c("more_effortful_modality", "more_difficult_modality", "more_fatiguing_modality", "more_engaging_modality")) print(table(qp[[v]]))
 cat("Overall fatigue:", round(mean(as.numeric(qp$overall_fatigue)), 1), "SD", round(sd(as.numeric(qp$overall_fatigue)), 1), "; motivation:", round(mean(as.numeric(qp$overall_motivation)), 1), "SD", round(sd(as.numeric(qp$overall_motivation)), 1), "\n")
+## compensation (participant_metadata.csv: spent_eur = amount paid; not linked to the app for every row)
+pm <- load_participant_metadata()
+if (!is.null(pm) && "spent_eur" %in% names(pm)) {
+  cat("\n=== Compensation (spent_eur) ===\nRows with amount:", sum(!is.na(pm$spent_eur)), "of", nrow(pm), "; mean", round(mean(pm$spent_eur, na.rm = TRUE), 2),
+      "SD", round(sd(pm$spent_eur, na.rm = TRUE), 2), "median", median(pm$spent_eur, na.rm = TRUE), "range", paste(range(pm$spent_eur, na.rm = TRUE), collapse = "-"), "EUR\n")
+  cb <- merge(pm[!is.na(source_upload_id), .(upload_id = source_upload_id, spent_eur)], rs[, .(upload_id, bonus_euros)], by = "upload_id")
+  cb[, base := spent_eur - bonus_euros]; cat("Linked rows: spent - app bonus:\n"); print(cb[, .N, by = base])
+  cat("App bonus (run_summary, n =", sum(!is.na(rs$bonus_euros)), "): mean", round(mean(rs$bonus_euros, na.rm = TRUE), 2), "range", paste(range(rs$bonus_euros, na.rm = TRUE), collapse = "-"), "\n")
+}
 sink()

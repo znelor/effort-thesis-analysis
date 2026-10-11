@@ -47,10 +47,33 @@ cohort_ids <- local({
   }
 })
 
-#' Optional anthropometrics (e.g. hand size) in <data>/anthropometrics.csv with column upload_id plus measures
-#' (e.g. hand_length_mm, hand_width_mm). Not collected in the study app; returns NULL if the file is absent.
-load_anthropometrics <- function(dir = NULL, file = "anthropometrics.csv") {
+#' Participant metadata kept outside the app (<data>/participant_metadata.csv): study_id, spent_eur (compensation paid),
+#' hand_span_cm, source_upload_id (link to the app run; may be empty). Returns NULL if the file is absent.
+load_participant_metadata <- function(dir = NULL, file = "participant_metadata.csv") {
   p <- file.path(data_dir(dir), file)
   if (!file.exists(p)) return(NULL)
-  x <- fread(p); stopifnot("upload_id" %in% names(x)); x[upload_id %in% cohort_ids(dir)]
+  x <- fread(p); stopifnot(all(c("study_id", "source_upload_id") %in% names(x))); x[]
+}
+
+#' Anthropometrics per analysed run (upload_id + measures, currently hand_span_cm), from participant_metadata.csv
+#' (or a legacy anthropometrics.csv with an upload_id column). Rows without source_upload_id are dropped unless
+#' assume_chronological = TRUE, which assigns them, in study_id order, to the cohort runs without a mapped row in
+#' order of run start time (study ids were issued chronologically). That assumption is NOT applied by default.
+load_anthropometrics <- function(dir = NULL, assume_chronological = FALSE, measures = "hand_span_cm") {
+  m <- load_participant_metadata(dir)
+  if (is.null(m)) {
+    p <- file.path(data_dir(dir), "anthropometrics.csv"); if (!file.exists(p)) return(NULL)
+    x <- fread(p); return(x[upload_id %in% cohort_ids(dir)])
+  }
+  m <- copy(m)[, upload_id := as.integer(source_upload_id)]
+  if (assume_chronological) {
+    co <- load_cohort(dir)[upload_id %in% cohort_ids(dir)][order(started_at)]
+    free <- setdiff(co$upload_id, m$upload_id)
+    todo <- m[is.na(upload_id)][order(study_id), study_id]
+    if (length(todo) != length(free)) stop("Cannot assign chronologically: ", length(todo), " unmapped rows vs ", length(free), " unmapped runs")
+    m[match(todo, study_id), upload_id := free]
+    m[, mapping := ifelse(is.na(source_upload_id), "chronological (assumed)", "source_upload_id")]
+  }
+  m <- m[!is.na(upload_id) & upload_id %in% cohort_ids(dir)]
+  m[, c("upload_id", intersect(measures, names(m))), with = FALSE]
 }

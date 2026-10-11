@@ -63,7 +63,7 @@ result in `cache/` (git-ignored).
 | `09_choice_behaviour` | choice summaries, choice time and conflict, changes of mind | `choice_summaries.csv`, `choice_pp.csv` | 4.4; Table 4.3; Fig. 4.3 |
 | `10_execution` | grip force at target and execution time by phase; tapping time to criterion | `grip_force_by_target_phase.csv`, `exec_time_by_target_phase.csv` | 4.11; Fig. 4.12; Table A4 |
 | `11_sv_models` | hierarchical SV models (linear/parabolic/exponential/hyperbolic, +bias), iBIC, CV, parameter/model recovery, common-prior test (Python) | `sv_model_comparison.csv`, `sv_fits.csv`, `sv_common_prior.csv` | 4.9; Table 4.6; Fig. 4.9 |
-| `12_capacity_anthropometrics` | absolute capacity, sex, person-level correlations (Holm); hand-size hook (TODO) | `capacity_correlations.csv`, `person_level_v5.csv` | 4.12; Fig. 4.13 |
+| `12_capacity_anthropometrics` | absolute capacity, sex, hand span, compensation, person-level correlations (Holm) | `capacity_correlations.csv`, `person_level_v5.csv` | 4.12; Fig. 4.13 |
 | `13_sampling_rate` | grip sensor sampling rate, packet loss, duplicates (Python) | `grip_sampling_rate.csv` | 3.2 |
 | `figures` | final v3/v4/v5 figure scripts | `out/v3`, `out/v4`, `out/v5` | Chapter 4, Appendix A |
 
