@@ -36,8 +36,13 @@ def data_dir(dir=None) -> Path:
                                 'or set EFFORT_DATA_DIR, config.yml, or the dir argument.')
     return d.resolve()
 
-def tables_dir(dir=None) -> Path: return data_dir(dir) / config()['tables_subdir']
-def export_dir(dir=None) -> Path: return data_dir(dir) / config()['export_subdir']
+def _sub(key, dir=None) -> Path:
+    p = data_dir(dir) / config()[key]
+    if not p.is_dir(): raise FileNotFoundError(f'{p} not found - see data/README.md for the expected layout.')
+    return p
+
+def tables_dir(dir=None) -> Path: return _sub('tables_subdir', dir)
+def export_dir(dir=None) -> Path: return _sub('export_subdir', dir)
 
 def upload_files(dir=None) -> dict:
     fs = glob.glob(str(data_dir(dir) / config()['uploads_glob']))
