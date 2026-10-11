@@ -1,0 +1,14 @@
+# effortlib configuration.
+# data_dir: folder that holds the study data. Relative paths are resolved against the repository root
+# (the folder that contains effortlib/), never against the working directory. Default: data  (= <repo>/data)
+# Override without editing this file: environment variable EFFORT_DATA_DIR, R option effortlib.data_dir,
+# or the `dir` argument of any loader, e.g. load_trials(dir = "/path/to/data").
+data_dir: data
+
+# Expected layout inside data_dir (see data/README.md); change only if your copy is organised differently.
+tables_subdir: thesis_data_main/31-participants-2026-09-06/tables
+export_subdir: thesis_data_main/vps-export-2026-09-28
+uploads_glob: thesis_data_uploads*/upload-*.json.gz
+
+# Cache for derived data built from the raw uploads (git-ignored).
+cache_dir: cache
