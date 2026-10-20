@@ -65,6 +65,9 @@ cat("Loading data via effortlib...\n")
 d <- core_trials()
 cat(sprintf("  Loaded %d choice trials from %d participants\n", nrow(d), length(unique(d$id))))
 
+# Add grip indicator (needed for covariate interactions)
+d[, grip := G]
+
 # Questionnaire data
 q <- load_questionnaire(cohort_only = TRUE)
 qw <- dcast(q[section == "baseline"], upload_id ~ item, value.var = "value")
@@ -137,6 +140,10 @@ fr <- rbind(
 
 # Assign each choice trial its most recent rating (trials 1-10: r=0, 11-20: r=1, etc.)
 d[, r := as.integer((trial_index - 1) %/% 10)]
+
+# Convert upload_id to factor matching d$id for merge
+fr[, upload_id := factor(upload_id, levels = levels(d$id))]
+
 d <- merge(d, fr, by.x = c("id", "modality", "r"), by.y = c("upload_id", "modality", "r"), all.x = TRUE)
 
 if (anyNA(d$fat)) {
@@ -153,6 +160,10 @@ d <- merge(d, pm, by = "id")
 
 # Merge person-level covariates into trial data
 cov_cols <- c("upload_id", paste0(setdiff(raw, "grip_first"), "_z"), "order_c")
+
+# Convert P$upload_id to factor matching d$id for merge
+P[, upload_id := factor(upload_id, levels = levels(d$id))]
+
 d <- merge(d, P[, cov_cols, with = FALSE], by.x = "id", by.y = "upload_id")
 
 # Ensure id is a factor
@@ -353,18 +364,29 @@ print(lrt_dt[, .(model, chisq, df, p, p_holm, dAIC, singular)], digits = 3)
 
 cat("\n")
 cat(paste(rep("=", 80), collapse = ""), "\n")
-cat("Covariate x effort interaction terms (one-at-a-time models)\n")
+cat("Covariate x effort interaction terms\n")
 cat(paste(rep("=", 80), collapse = ""), "\n\n")
 
-# Extract covariate terms from one-at-a-time models
+# Extract covariate terms from one-at-a-time models (excluding fat_within)
 cov_models_single <- paste0("plus_", setdiff(covs, "fat_within"))
 C1 <- rbindlist(lapply(cov_models_single, function(n) {
   res[[n]]$coefs[grepl(":", term)][, model := n]
 }))
 
-# Holm correction across all covariate x effort terms
-C1[, p_holm := p.adjust(p, "holm")]
+# Extract within-person fatigue terms
+CW <- res$plus_fat_within$coefs[grepl(":", term)]
+CW[, model := "plus_fat_within"]
 
+# Combine all covariate x effort terms for Holm correction
+# (This is the reported family: 11 terms from single models + within-fatigue)
+C_all <- rbind(C1, CW, fill = TRUE)
+C_all[, p_holm := p.adjust(p, "holm")]
+
+# Split back for display
+C1 <- C_all[model %in% cov_models_single]
+CW <- C_all[model == "plus_fat_within"]
+
+cat("One-at-a-time covariate models:\n\n")
 print(C1[, .(model, term, est, se, z, p, p_holm)], digits = 3)
 
 ################################################################################
@@ -376,9 +398,7 @@ cat(paste(rep("=", 80), collapse = ""), "\n")
 cat("Within-person fatigue model terms\n")
 cat(paste(rep("=", 80), collapse = ""), "\n\n")
 
-CW <- res$plus_fat_within$coefs[grepl(":", term)]
-CW[, p_holm := p.adjust(p, "holm")]
-
+cat("(Holm correction applied jointly with single-covariate terms above)\n\n")
 print(CW[, .(term, est, se, z, p, p_holm)], digits = 3)
 
 ################################################################################

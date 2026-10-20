@@ -223,7 +223,7 @@ cat(sprintf("  logLik(RV2) = %.2f, logLik(RV6) = %.2f\n",
             results_dt[model == "RV2", logLik], results_dt[model == "RV6", logLik]))
 cat(sprintf("  Delta AIC = %.1f (negative favors RV6)\n",
             results_dt[model == "RV6", AIC] - results_dt[model == "RV2", AIC]))
-cat(sprintf("  Note: RV6 is %s\n\n", ifelse(results_dt[model == "RV6", singular], "SINGULAR", "not singular"))
+cat(sprintf("  Note: RV6 is %s\n\n", ifelse(results_dt[model == "RV6", singular], "SINGULAR", "not singular")))
 
 # Add LRT results to the table
 results_dt[model == "RV2", `:=`(
