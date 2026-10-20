@@ -83,6 +83,34 @@ Dependencies: base `04` and `05` need base `03`; exploratory `04` (`sv_person.R`
 exploratory `06` needs base `02`, `04` and exploratory `03`; `base/07_figures` needs the analyses whose outputs it
 plots (listed in its README), so it runs last. `run_all.sh` respects this order.
 
+## Random-effects structure comparison
+
+`analyses/random_effects_tests.R` is a self-contained script that reproduces the random-effects structure comparison
+for the main choice model. It fits three nested specifications (RV1, RV2, RV6) and performs likelihood-ratio tests,
+AIC/BIC comparison, singularity checks, and computes exchange-rate ratios with delta-method confidence intervals.
+
+**Usage:**
+
+```
+Rscript analyses/random_effects_tests.R
+```
+
+The script reads data via `effortlib::core_trials()` (using `EFFORT_DATA_DIR` or `config.yml`) and writes:
+- `analyses/out/random_effects_models.rds` (fitted models)
+- `analyses/out/random_effects_comparison.csv` (summary table)
+
+**Models fitted:**
+- **RV1**: `(1 + R + E | id)` — baseline with correlated random intercept, reward, and effort slopes
+- **RV2**: `(1 + R + E | id) + (0 + G | id)` — RV1 plus uncorrelated random grip intercept (primary model)
+- **RV6**: `(0 + tap + grip + R_t + R_g + E_t + E_g | id)` — maximal task-specific random slopes
+
+**Tests:**
+- LRT: RV1 vs RV2 (tests random grip intercept)
+- LRT: RV2 vs RV6 (tests task-specific random slopes)
+- Exchange-rate ratio k_grip/k_tap (coins per 10 pp effort) with 95% CI
+
+Expected values for verification: RV2 ratio 1.571 [1.117, 2.210]; logLik RV1 = -1472.53, RV2 = -1414.35, RV6 = -1408.51 (singular).
+
 ## Not included
 
 - The study app (Flutter) and handgrip firmware, and any API tokens or server credentials.
