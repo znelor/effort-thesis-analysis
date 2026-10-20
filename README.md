@@ -111,6 +111,51 @@ The script reads data via `effortlib::core_trials()` (using `EFFORT_DATA_DIR` or
 
 Expected values for verification: RV2 ratio 1.571 [1.117, 2.210]; logLik RV1 = -1472.53, RV2 = -1414.35, RV6 = -1408.51 (singular).
 
+## Person-level covariate tests
+
+`analyses/covariate_tests.R` tests whether person-level characteristics ('knobs') modulate choice behavior on top of
+the primary RV2 random-effects structure. For each covariate, the script adds task-specific intercept shifts and
+interactions with relevant effort slopes, then performs likelihood-ratio tests vs RV2.
+
+**Usage:**
+
+```
+Rscript analyses/covariate_tests.R
+```
+
+The script reads data via effortlib loaders (using `EFFORT_DATA_DIR` or `config.yml`) and writes:
+- `analyses/out/covariate_models.rds` (fitted models)
+- `analyses/out/covariate_lrt.csv` (LRT results vs RV2 with Holm correction)
+- `analyses/out/covariate_terms_single.csv` (covariate x effort terms from one-at-a-time models)
+- `analyses/out/covariate_fatigue_within_terms.csv` (within-person fatigue model terms)
+- `analyses/out/covariate_terms_full.csv` (all covariate terms from FULL model)
+- `analyses/out/covariate_core_effects.csv` (slopes and k ratios per model)
+- `analyses/out/covariate_descriptives.csv` (covariate summary statistics)
+
+**Covariates tested (z-scored or centered):**
+- Hand span (cm)
+- Log grip MVC (maximum voluntary contraction)
+- Tapping calibration (tap response vigor)
+- Hand-use level (questionnaire)
+- Tapping experience level (questionnaire)
+- Baseline fatigue (pre-task state)
+- Task order (grip-first vs tap-first, centered)
+- Within-person fatigue (trial-level deviations from person-task means + between-person means)
+
+**Model structure per covariate:**
+Each covariate model adds to RV2:
+- Task-specific intercept shifts: `covariate:tap + covariate:grip`
+- Interactions with relevant effort slopes (e.g., `hand_span:E_g` for grip-related, `tapcal:E_t` for tap-related, `fatigue:E_t + fatigue:E_g` for both)
+
+**Tests:**
+- LRT vs RV2 for each covariate model, with Holm correction across covariate models
+- Delta AIC
+- Covariate x effort interaction terms with Holm-adjusted p-values
+- FULL model with all covariates
+- Exchange-rate ratio k_grip/k_tap with delta-method CI per model
+
+Expected values for verification: hand_use LRT chi2(3) = 7.47, p = .058; fat_within chi2(8) = 84.3; E_t:fat_w est = -0.163, p_holm = .047; ratios 1.51-1.66 across models, FULL = 1.62.
+
 ## Not included
 
 - The study app (Flutter) and handgrip firmware, and any API tokens or server credentials.
