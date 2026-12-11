@@ -2,7 +2,7 @@
 
 **Question.** How stable are k and the grip/tap ratio when participants are resampled?
 
-**Thesis.** Section 4.6; Appendix A Table A3 (bootstrap distributions in Fig. 4.6B)
+**Thesis.** Section 3.4; Appendix B.3 (bootstrap distributions in panel B of `base/07_figures/exchange_rate`)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

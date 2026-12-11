@@ -2,7 +2,7 @@
 
 **Question.** Do larger rewards increase (H1) and larger efforts decrease (H2) choices of the higher-demand option, and is the effort-to-reward exchange rate k = -b_E/b_R higher for gripping than for tapping (H3)? Binomial GLMMs with task-specific intercepts, reward and effort slopes in seven random-effects/covariate specifications (RV1-RV7); delta-method CIs for k and the ratio k_grip/k_tap (effortlib::exchange_rate) and a profile likelihood-ratio test of a common k.
 
-**Thesis.** Sections 4.5-4.6; Tables 3.2 and 4.4 (figures: `07_figures`, Figs. 4.4-4.6)
+**Thesis.** Sections 3.3 and 3.4; Appendix B (figures of an earlier draft: `07_figures`, `choices`, `choices_glmm`, `exchange_rate`)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

@@ -1,4 +1,4 @@
-## Reported fatigue by task and task order: baseline fatigue, LMMs of fatigue ~ task x order, within-block rise (Section 4.10)
+## Reported fatigue by task and task order: baseline fatigue, LMMs of fatigue ~ task x order, within-block rise (thesis Section 3.7)
 source(file.path(dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])), "..", "..", "setup.R"))  # effortlib, theme, out/
 suppressPackageStartupMessages({library(lme4); library(lmerTest); library(data.table); library(emmeans)})
 sink(file.path(out, "fatigue_order.txt"), split = TRUE)

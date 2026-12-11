@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run all analyses in dependency order: base 01-06, exploratory 01-08, then the thesis figures (base/07_figures,
+# Run all analyses in dependency order: base 01-06, exploratory 01-08, then the figures (base/07_figures, earlier draft;
 # which also plot exploratory outputs). Python: set PYTHON (default: python3). Takes several hours (bootstrap and
 # SV model recovery dominate). Stops at the first error.
 set -euo pipefail
@@ -37,5 +37,5 @@ R $X/06_capacity_anthropometrics/capacity_anthro.R
 R $X/07_sensitivity_exclusions/sensitivity_flags.R
 P $X/08_sampling_rate/sampling_rate.py
 
-# ---- thesis figures ----
-for f in $B/07_figures/fig[4A]*.R; do R "$f"; done
+# ---- figures of an earlier draft (the current thesis figures: notebooks/analysis.ipynb) ----
+for f in $B/07_figures/*.R; do [ "$(basename "$f")" = fig_helpers.R ] || R "$f"; done

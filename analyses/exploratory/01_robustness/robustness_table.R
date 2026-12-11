@@ -1,4 +1,4 @@
-## Robustness table: ratio k_grip/k_tap per variant (and at level 1 / +1 SD of moderators) with moderator tests (Section 4.8)
+## Robustness table: ratio k_grip/k_tap per variant (and at level 1 / +1 SD of moderators) with moderator tests (thesis Section 3.4, Appendix B.3)
 source(file.path(dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])), "..", "..", "setup.R"))  # effortlib, theme, out/
 
 r <- fread(file.path(out, "robustness_ratio.csv"))

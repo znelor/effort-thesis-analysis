@@ -1,5 +1,5 @@
-## Shared helpers for the thesis figure scripts in this folder (sourced after ../../setup.R).
-## theme_v3(): style of Figs 4.4, 4.6-4.8, A1 (classic, no grid, grey axis text); the other figures use
+## Shared helpers for the figure scripts in this folder (sourced after ../../setup.R).
+## theme_v3(): style of choices.R, exchange_rate.R, effort_slope_difference.R, robustness_forest.R and per_person_glmm.R (classic, no grid, grey axis text); the other figures use
 ## effortlib::theme_effort() (set by setup.R).
 suppressPackageStartupMessages({library(ggdist); library(scales)})
 theme_v3 <- function() theme_classic(base_size = 9, base_family = FONT) +
@@ -22,7 +22,7 @@ rain <- function(dat, yvar, ylab, ylim = NULL, sm, slab_scale = .55) {
     scale_colour_manual(values = cols) + scale_x_continuous(breaks = 1:2, labels = labsM, expand = expansion(add = .55)) +
     labs(x = NULL, y = ylab)
 }
-## participant scatter with identity line (Fig. A1)
+## participant scatter with identity line (per_person_glmm.R)
 sc <- function(dat, xv, yv, xl, yl, logs = FALSE) {
   g <- ggplot(dat, aes(.data[[xv]], .data[[yv]])) + geom_abline(linetype = 2, colour = "grey45", linewidth = .35) +
     geom_point(shape = 21, fill = "grey35", colour = "white", size = 1.9, stroke = .3) + labs(x = xl, y = yl) + coord_equal()

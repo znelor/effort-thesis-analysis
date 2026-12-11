@@ -2,7 +2,7 @@
 
 **Question.** Which runs enter the analysis (31 main-study runs; pilots 333, 334, 337 and incomplete runs excluded), what does the core choice data set look like, and did participants understand the task (catch and anchor trials)?
 
-**Thesis.** Sections 3.1 and 4.1
+**Thesis.** Sections 2.1 and 3.1
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

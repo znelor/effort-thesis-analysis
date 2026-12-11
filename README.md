@@ -3,7 +3,9 @@
 Hypotheses: larger rewards increase (H1) and larger efforts decrease (H2) choices of the
 higher-demand option; the effort-to-reward exchange rate k = -b_E/b_R is higher for gripping than for tapping (H3).
 
-This repository contains the code and the thesis figures (in `output/`). No participant data, tables, model fits, or the study app (source or credentials) are included.
+This repository contains the code and figures of the analyses. No participant data, tables, model fits, or the study app (source or credentials) are included.
+
+**To reproduce the figures of the thesis, or to analyse your own data:** open [`notebooks/`](notebooks/README.md). `notebooks/analysis.ipynb` takes a folder with the data of the effort app (JSON uploads or CSV tables), runs the analyses of the thesis and shows the figures under their thesis numbers. The guide is in [`notebooks/README.md`](notebooks/README.md). Section and figure numbers in this repository follow the thesis as it stands (2 Methods, 3 Results, 4 Discussion, Appendices A to C).
 
 ## Layout
 
@@ -11,12 +13,12 @@ This repository contains the code and the thesis figures (in `output/`). No part
 effortlib/        R package: data paths/config, loaders, raw uploads, derived variables, figure style, model helpers
 python/effortlib/ Python counterpart (paths, loaders, raw uploads, core_for_models) for the Python analyses
 analyses/base/        core thesis analyses (cohort, familiarisation, H1-H3 choice models, choice behaviour,
-                      effort-slope difference, fatigue) and the final thesis figures
+                      effort-slope difference, fatigue) and the figures of an earlier draft
 analyses/exploratory/ robustness, bootstrap, per-person, SV models, execution, capacity, sensitivity, sampling rate
                       each analysis folder: README (question, inputs, outputs, thesis section), script(s), out/ (git-ignored)
 analyses/setup.R  sourced by every R script: loads effortlib from this repository, sets the theme, defines out/ and figs
-notebooks/        result notebooks: one per Results/Appendix section, thesis text next to the computed values and the figure code
-                  (read the files of the thesis project; see notebooks/README.md)
+notebooks/        analysis.ipynb: all thesis analyses and figures (by thesis number) on your own data (JSON or CSV);
+                  thesis/: one notebook per Results/Appendix section with the reported values (needs the thesis project)
 output/           figures only (PDF/PNG/SVG), same structure as analyses/: output/base/<analysis>/, output/exploratory/<analysis>/
 data/             put the data here (git-ignored except README.md) - see data/README.md
 config.yml        data folder and data layout settings
@@ -54,32 +56,34 @@ result in `cache/` (git-ignored).
 ## Analyses
 
 Base analyses produce the confirmatory and core descriptive results; exploratory analyses the robustness checks,
-follow-ups, and appendix material. Figures are numbered as in the thesis; all are made in `base/07_figures`.
+follow-ups, and appendix material. The scripts were written for an earlier draft of the thesis (models RV1-RV7);
+the column *Thesis* gives the section of the current thesis each analysis belongs to. The values and figures of
+record of the current thesis are those of `notebooks/`. The figures here are made in `base/07_figures`.
 
 ### `analyses/base/`
 
 | Analysis | Main outputs | Thesis |
 |---|---|---|
-| `01_cohort_data_quality` - analysis cohort (31 runs; pilots excluded), sample, core choices, catch/anchor trials | `cohort_and_core.txt`, `cohort_flags.csv` | 3.1, 4.1 |
-| `02_familiarisation` - effort ratings, execution, success; subjective vs objective demand (Holm contrasts) | `fam_trials.csv`, `fam_contrasts_holm.csv`, `fam_models.rds` | 4.2-4.3; Tables 4.1-4.2 |
-| `03_choice_models` - GLMMs RV1-RV7: reward and effort slopes (H1, H2), exchange rate k and ratio k_grip/k_tap (H3) | `relval_models.rds`, `relative_valuation_by_model.csv` | 4.5-4.6; Tables 3.2, 4.4 |
-| `04_choice_behaviour` - choice summaries, choice time and conflict, changes of mind | `choice_summaries.csv`, `choice_pp.csv`, `choice_trials.csv` | 4.4; Table 4.3 |
-| `05_effort_slope_difference` - effort x task interaction and task-specific slopes in RV1-RV7; RV1 interaction parameterisation | `effort_slope_difference.csv`, `rv1_interaction_parameterisation.csv` | 4.7; Tables 4.5, A1, A2 |
-| `06_fatigue` - fatigue by task and order, relative to own minimum, phases, task switch, timing | `fatigue_reports.csv`, `fatigue_transitions.csv`, `fatigue_models.rds` | 4.10 |
-| `07_figures` - final thesis figures, one script per figure | `output/base/07_figures/fig4_01_*` ... `fig4_13_*`, `figA1_*` | Figs. 4.1-4.13, A1 |
+| `01_cohort_data_quality` - analysis cohort (31 runs; pilots excluded), sample, core choices, catch/anchor trials | `cohort_and_core.txt`, `cohort_flags.csv` | 2.1, 3.1 |
+| `02_familiarisation` - effort ratings, execution, success; subjective vs objective demand (Holm contrasts) | `fam_trials.csv`, `fam_contrasts_holm.csv`, `fam_models.rds` | 3.1, 3.5, 3.6 |
+| `03_choice_models` - GLMMs RV1-RV7: reward and effort slopes (H1, H2), exchange rate k and ratio k_grip/k_tap (H3) | `relval_models.rds`, `relative_valuation_by_model.csv` | 3.3, 3.4; App. B |
+| `04_choice_behaviour` - choice summaries, choice time and conflict, changes of mind | `choice_summaries.csv`, `choice_pp.csv`, `choice_trials.csv` | 3.2, 3.8; C.2 |
+| `05_effort_slope_difference` - effort x task interaction and task-specific slopes in RV1-RV7; RV1 interaction parameterisation | `effort_slope_difference.csv`, `rv1_interaction_parameterisation.csv` | 3.4; App. B |
+| `06_fatigue` - fatigue by task and order, relative to own minimum, phases, task switch, timing | `fatigue_reports.csv`, `fatigue_transitions.csv`, `fatigue_models.rds` | 3.7; C.4 |
+| `07_figures` - figures of an earlier draft, one script per figure (the closest current figure is in its README) | `output/base/07_figures/<script name>.pdf/.png` | cf. Figs. 3.2-3.4, A.1, A.2, A.6-A.8, A.13 |
 
 ### `analyses/exploratory/`
 
 | Analysis | Main outputs | Thesis |
 |---|---|---|
-| `01_robustness` - ratio across 17 variants x RV2-RV4; slopes by task order | `robustness_ratio.csv`, `robustness_table.csv` | 4.8 (Fig. 4.8) |
-| `02_bootstrap` - participant cluster bootstrap of k and the ratio (RV2, RV4) | `bootstrap_RV2.csv`, `bootstrap_RV4.csv` | 4.6; Table A3 (Fig. 4.6B) |
-| `03_per_person` - conditional per-person slopes and exchange rates; Firth fits | `per_person_glmm_conditional.csv`, `per_person_firth.csv` | 4.6; Appendix A (Fig. A1) |
-| `04_sv_models` - hierarchical SV models, iBIC, CV, parameter/model recovery, common-prior test (Python + R) | `sv_model_comparison.csv`, `sv_fits.csv`, `sv_common_prior.csv` | 4.9; Table 4.6 (Fig. 4.9) |
-| `05_execution` - grip force at target, success, time to criterion by phase | `grip_force_by_target_phase.csv`, `exec_time_by_target_phase.csv` | 4.11; Table A4 (Fig. 4.12) |
-| `06_capacity_anthropometrics` - absolute capacity, sex, hand span, compensation, person-level correlations (Holm) | `capacity_correlations.csv`, `person_level.csv` | 3.1, 4.12 (Fig. 4.13) |
-| `07_sensitivity_exclusions` - key results without participants flagged in the experimenter log | `sensitivity_choice_models.csv`, `sensitivity_familiarisation.csv` | 4.1, 4.8, 5.5 |
-| `08_sampling_rate` - grip sensor sampling rate, packet loss, duplicates; per-trial transport check (Python) | `grip_sampling_rate.csv`, `connection_check_<id>.csv` | 3.2; Table B1 |
+| `01_robustness` - ratio across 17 variants x RV2-RV4; slopes by task order | `robustness_ratio.csv`, `robustness_table.csv` | 3.4; B.3 |
+| `02_bootstrap` - participant cluster bootstrap of k and the ratio (RV2, RV4) | `bootstrap_RV2.csv`, `bootstrap_RV4.csv` | 3.4; B.3 |
+| `03_per_person` - conditional per-person slopes and exchange rates; Firth fits | `per_person_glmm_conditional.csv`, `per_person_firth.csv` | C.3 (cf. Fig. A.1) |
+| `04_sv_models` - hierarchical SV models, iBIC, CV, parameter/model recovery, common-prior test (Python + R) | `sv_model_comparison.csv`, `sv_fits.csv`, `sv_common_prior.csv` | not in the current thesis (cf. 3.9, B.5) |
+| `05_execution` - grip force at target, success, time to criterion by phase | `grip_force_by_target_phase.csv`, `exec_time_by_target_phase.csv` | 3.5 (cf. Fig. 3.3) |
+| `06_capacity_anthropometrics` - absolute capacity, sex, hand span, compensation, person-level correlations (Holm) | `capacity_correlations.csv`, `person_level.csv` | 2.1; A.1 (cf. Fig. A.2) |
+| `07_sensitivity_exclusions` - key results without participants flagged in the experimenter log | `sensitivity_choice_models.csv`, `sensitivity_familiarisation.csv` | 2.1, 3.4; B.3; 4.10 |
+| `08_sampling_rate` - grip sensor sampling rate, packet loss, duplicates; per-trial transport check (Python) | `grip_sampling_rate.csv`, `connection_check_<id>.csv` | 2.3.1 |
 
 Dependencies: base `04` and `05` need base `03`; exploratory `04` (`sv_person.R`) needs exploratory `03`;
 exploratory `06` needs base `02`, `04` and exploratory `03`; `base/07_figures` needs the analyses whose outputs it

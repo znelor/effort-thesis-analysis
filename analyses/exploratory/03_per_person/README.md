@@ -2,7 +2,7 @@
 
 **Question.** How many participants show a steeper effort slope, a smaller reward slope, and a higher conditional exchange rate in the grip task (GLMM conditional modes, RV5 structure)? Per-person Firth logistic regressions to show separation.
 
-**Thesis.** Section 4.6; Appendix A (Fig. A1)
+**Thesis.** Appendix C.3 (figure of an earlier draft: `base/07_figures`, `per_person_glmm`; cf. Fig. A.1)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

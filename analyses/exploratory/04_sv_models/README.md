@@ -2,7 +2,7 @@
 
 **Question.** Which effort-discounting function (linear, parabolic, exponential, hyperbolic; with/without bias) describes choices best (hierarchical EM fits, iBIC, 5-fold CV), are parameters and models recoverable, and does the cost parameter differ between tasks (common-prior refit)?
 
-**Thesis.** Section 4.9; Table 4.6 (figure: `base/07_figures`, Fig. 4.9)
+**Thesis.** Not in the current thesis; the shape of the cost is in Section 3.9 and Appendix B.5 (figure of an earlier draft: `base/07_figures`, `sv_models`)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

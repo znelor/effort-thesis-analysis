@@ -2,7 +2,7 @@
 
 **Question.** How closely was grip force held at the target, how successful were the trials, and how long did execution take, by phase, task, and target level?
 
-**Thesis.** Section 4.11; Appendix A Table A4 (figure: `base/07_figures`, Fig. 4.12)
+**Thesis.** Section 3.5 (figure of an earlier draft: `base/07_figures`, `execution_choice`; cf. Fig. 3.3)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

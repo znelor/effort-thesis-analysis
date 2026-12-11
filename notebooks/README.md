@@ -1,53 +1,164 @@
-# Result notebooks
+# Notebooks: the thesis analyses on your own data
 
-9 December 2026. One notebook per section of the thesis that reports results. Each notebook holds the text of the section as it stands in the thesis document on that day, with its section and figure numbers, the scripts and output files its numbers come from, a table that puts every printed value next to the computed one, and the code of its figures.
+This folder runs every analysis of the thesis on a data set of the effort app (tapping on the phone and gripping the handheld gripper) and draws the figures under their thesis numbers. There are two ways in:
 
-Every notebook starts with `from thesis_lib import *`. `thesis_lib.py` is the only shared file: paths and plot style, the loaders for the data and the saved model output, and the call of the R and Python scripts.
+| | For | Needs |
+|---|---|---|
+| [`analysis.ipynb`](analysis.ipynb) | **your own data**, as JSON uploads of the app or as CSV tables | the data and the setup below |
+| [`thesis/`](thesis/README.md) | the reported values of the thesis, section by section, each printed value next to the computed one | the files of the thesis project (not public) |
 
-| Notebook | Thesis | Scripts in `2_analysis/models/` | Figures (number in the thesis, script) |
-|---|---|---|---|
-| `01_calibration` | Results 3.1, calibration | (`upstream/analysis.R`) | 3.1 `calibration` |
-| `02_choices` | Results 3.2, choices | `upstream/analysis.R` |  |
-| `03_reward_and_effort_H1_H2` | Results 3.3, reward and effort (first and second hypothesis) | `upstream/analysis.R`, `upstream/cost_model_ladder.R`, `results_v5_m1_person.R`, `results_v5_shape.R` | 3.2 `choice_model` |
-| `04_cost_of_effort_H3` | Results 3.4, cost of effort (third hypothesis); Appendix A.1, Noise, Baseline, Robustness, Modality order | `upstream/analysis.R`, `choice_consistency.R`, `results_v5_shape.R`, `results_v5_models.R`, `upstream/effort_metrics_checks.R`, `hl_combined_cost.R`, `comment_checks.R` | 3.2F (drawn in `03`) |
-| `05_what_a_level_changed` | Results 3.5, time and force per effort level | `results_v5_extras.py` | 3.3 `level_changed` |
-| `06_felt_effort` | Results 3.6, effort ratings | `upstream/analysis.R`, `upstream/effort_metrics_checks.R`, `results_v5_models.R` | 3.4 `rating_model`, A.3 `rating_boxplot`, A.4 `rating_individuals`, A.5 `felt_effort` |
-| `07_fatigue` | Results 3.7, fatigue | `upstream/analysis.R`, `results_v5_models.R`, `results_v5_extras.py` | 3.5 `fatigue_tertiles`, A.6 `fatigue_course`, A.7 `fatigue_position`, A.8 `fatigue_task_switch` |
-| `08_shape_of_the_cost` | Results 3.9, shape of the cost; Appendix A.1, all "Cost shape" paragraphs but the reanalysis | `upstream/cost_model_ladder.R`, `results_v5_shape*.R`, `results_v5_models.R`, `hl_combined_cost.R`, `comment_checks.R`, `role_check_simulation.R`, `results_v5_shape_person_measures.py` | 3.7 `cost_shape`, A.9 `cost_shape_weights`, A.10 `cost_shape_person`, A.11 `choice_heatmap`, A.12 `fit_grid` |
-| `09_ceiling` | Results 3.8, ceiling | `choice_response_times.py` | 3.6 `ceiling` |
-| `10_model_overview_and_participant_measures` | Appendix A.1, body measures and calibration doubts | `results_v5_models.R` | A.13 `model_overview_full`, A.2 `body_measures` |
-| `11_time_and_intensity` | Appendix C.1, time and intensity | `time_intensity_prices.R` | C.1 `time_intensity_prices` |
-| `12_response_times` | Appendix C.2, response times | `choice_response_times.py` |  |
-| `13_exchange_rates_per_participant` | Appendix C.3, exchange rates per participant | `person_k_per_task.R`, `comment_checks.R` | A.1 `cost_per_person` |
-| `14_fatigue_item` | Appendix C.4, fatigue rating and final questionnaire | none (from the data) |  |
-| `15_hewitt_reanalysis` | Appendix A.1, reanalysis of published data | `upstream/hewitt_models.R` (data in the main project) |  |
-| `16_sample_vs_population` | Methods 2.1, participants | `reference_population.py` | 2.1 `sample_vs_population` |
+## Quick start
 
-## Where the data come from
+1. Install Python 3.10 or newer and R 4 or newer (see [What you need](#what-you-need)), then in this folder: `pip install -r requirements.txt jupyter`, and in R: `install.packages(c("lme4", "lmerTest", "jsonlite"))`.
+2. Put your data in one folder: the JSON uploads of the app (`.json` or `.json.gz`, one file per run) **or** the CSV tables (see [Your data](#your-data)).
+3. Open the notebook: `jupyter notebook analysis.ipynb`. Set `DATA` in the second cell to your folder and choose *Run All*.
+4. The notebook shows the numbers and the figures in the order of the thesis. Everything is also saved to `effort_results/` next to your data folder; open `effort_results/report.html` for the full report.
 
-The notebooks read the files of the thesis project (`1_data/analysis_tables`, `2_analysis/models`, `2_analysis/model_output`), which are not in this repository. Set `EFFORT_THESIS_ROOT` to the folder of that project before starting Jupyter; without it, `thesis_lib.py` looks one folder above `notebooks/`.
-
-## Saved output and refits
-
-The notebooks read the saved output in `2_analysis/model_output/`. These are the values the thesis reports.
-
-To run a script again, set `REFIT = True` in a notebook, or call the library:
-
-```python
-from thesis_lib import *
-refit('choice_consistency.R')              # runs Rscript; needs R with lme4, dplyr, jsonlite
-compare('choice_consistency.json')         # saved output against the refit
-output('choice_consistency.json', fresh=True)
-```
-
-A refit runs in `notebooks/_refit/`, a copy of the project layout, and never overwrites the saved output. The folder can be deleted at any time. `SCRIPTS` in `thesis_lib.py` lists every script with the files it writes and its run time. The long runs (`upstream/analysis.R`, `upstream/cost_model_ladder.R`, `results_v5_models.R`) are not part of `REFIT = True`; call them by hand.
-
-Some output files have no script in this folder; they were written in the main project (`NO_SCRIPT_HERE` in `thesis_lib.py`). The notebooks name them.
-
-## Run all notebooks
+Without data of your own, leave `DATA = 'example_data'` (24 simulated participants, CSV). The same run without Jupyter:
 
 ```
-cd notebooks && for f in *.ipynb; do python3 -m nbconvert --to notebook --execute --inplace "$f"; done
+python analyse.py PATH/TO/MY/DATA
 ```
 
-About one minute. The figure code in the notebooks is a copy of the files in `2_analysis/figures/`; `6_thesis/revision/sync_notebooks_2.py` wrote the text, the figure numbers, the captions and the figure code from the thesis document of 9 December 2026. The thesis calls tapping and gripping the two modalities and reports means and SDs; the notebooks do the same. The models are named as in the thesis (choice model or linear-cost model, rating model, fatigue model); the output files and the R scripts keep the keys `M1`, `M0` and `M2`. The notebooks draw the figures and write no image files. `build_all.sh` and the results document do not use this folder.
+A run takes two to four minutes; with `--full` (in the notebook `FULL = True`) it also does the long computations (about half an hour on 16 cores).
+
+## What you need
+
+- Python 3.10 or newer with `pandas`, `numpy`, `scipy` and `matplotlib`: `pip install -r requirements.txt`
+- R 4 or newer with `lme4`, `lmerTest` and `jsonlite`. In R: `install.packages(c("lme4", "lmerTest", "jsonlite"))`
+
+R is found by itself if it is on the PATH or in its usual install folder. Otherwise pass it: `--rscript "C:\Program Files\R\R-4.5.0\bin\Rscript.exe"`.
+
+## Your data
+
+The data folder holds one of two things.
+
+1. **The uploads of the app**: one `.json` or `.json.gz` file per run, as the study server stores them. A run is analysed when it was recorded in study mode and all its trials are there. Test runs and aborted runs are left out, and the report lists them. Use the uploads if you have them: some analyses need the tap times and the force trace, which only the uploads hold.
+2. **Tables**: `trials.csv`, `calibration.csv`, `fatigue.csv`, `questionnaire.csv`, `run_summary.csv`. Every analysis writes these tables to `effort_results/tables/`. To correct something by hand (a questionnaire answer, a run to drop, a measure to add), edit a copy of the tables and analyse that folder. `example_data/` shows the columns the main analysis needs.
+
+A measure the app does not record (hand span, for example) can be added as rows of `questionnaire.csv` with `section` = `baseline`; the participants section then relates it to the cost of effort.
+
+| Option | Meaning |
+|---|---|
+| `--out FOLDER` | where to write the results (default: `effort_results` next to the data folder) |
+| `--min-id 344` | leave out uploads with a smaller id, for example pilot runs |
+| `--exclude 365 366` | leave out single uploads by id |
+| `--full` | also run the long computations |
+| `--only choice_model ratings` | run only the named sections (and the ones they need) |
+| `--rscript PATH` | path to Rscript |
+
+## What you get
+
+| File | Content |
+|---|---|
+| `report.html` | all sections with their numbers and figures |
+| `results.json` | every number of the report, by section |
+| `figures/` | the figures as PNG and PDF, named by their thesis number (`fig3.2_choice_model.png`); `other_*` has no counterpart in the thesis |
+| `tables/` | the tables built from your data |
+| `models/` | the data sets the models were fitted on and the model output |
+
+## Figures by thesis number
+
+The numbers follow the thesis. Where a figure shows the same thing in a different layout, the table says *cf.*
+
+| Thesis | Figure of the run | Section |
+|---|---|---|
+| 2.1 | sample against a reference population | `population_comparison.py` (needs a reference file) |
+| 2.2 to 2.11 | drawings and screenshots of the device and the app | not produced here |
+| 3.1 | `calibration_checks` | calibration_checks |
+| 3.2 | `choice_model` | choice_model |
+| 3.3 | `level_changed` | execution (needs time and force per trial; complete with the JSON uploads) |
+| 3.4 | `effort_ratings`; cf. `rating_levels` | ratings, ratings_checks |
+| 3.5 | `fatigue_tertiles` | fatigue_checks |
+| 3.6 | `ceiling` | ceiling |
+| 3.7 | `cost_shape` | cost_shape |
+| A.1 | `cost_per_person` | participants |
+| A.2 | `calibration` | calibration |
+| A.3, A.4 | not drawn (cf. `rating_levels`, `effort_ratings`) | |
+| A.5 | `felt_effort` | ratings_checks |
+| A.6, A.7 | `fatigue` (panels A and B) | fatigue |
+| A.8 | `fatigue_switch` | fatigue_checks |
+| A.9 | not drawn (the weights are in the report and `results.json`) | cost_shape |
+| A.10 | `cost_shape_participants` | cost_shape |
+| A.11 | `choice_heatmap` | cost_shape |
+| A.12 | `fit_grid` | cost_shape_full (only with `--full`) |
+| A.13 | `model_overview` | overview |
+| C.1 | `time_intensity_prices` | execution (needs time and force per trial; complete with the JSON uploads) |
+
+## The sections
+
+Each section is one file in `effort/sections/` (with an `.R` file of the same name if it fits models). The order is in `effort/sections/__init__.py`.
+
+| Section | What it reports |
+|---|---|
+| `sample` | participants, trials, successful trials, check offers |
+| `calibration` | maximum grip force, sustained grip, calibrated tap count |
+| `calibration_checks` | calibration attempts, best trial against the calibrated value, success per effort level |
+| `choices` | share of harder-option choices per modality |
+| `choice_model` | baseline, reward slope and effort slope per modality; the cost of effort k and the ratio of gripping to tapping |
+| `robustness` | choice consistency, baseline, the ratio per modality order, per block, with other random effects, without participants at ceiling; with `--full` a bootstrap over participants |
+| `execution` | trial durations; time and intensity per effort level; the cost split into a price of time and a price of intensity |
+| `ratings` | rating model of the effort ratings |
+| `ratings_checks` | modality difference per effort level, ratings per participant, the choice model in units of felt effort |
+| `fatigue` | fatigue model |
+| `fatigue_checks` | choices by fatigue tertile, the modality switch, the final questionnaire |
+| `ceiling` | participants who chose the harder option in at least 95% of the choices |
+| `cost_shape` | linear cost against a curved cost and against separate weights for the two options |
+| `cost_shape_full` | only with `--full`: fit grid, power per modality, held-out predictions, simulation |
+| `response_times` | decision times per modality |
+| `participants` | cost of effort per participant; participant measures against the cost of effort |
+| `overview` | the cost ratio under every model of the run, side by side |
+
+A section that the data do not allow is left out. This happens with tables that lack columns (decision times, force, tap intervals) and with studies that did not ask a questionnaire.
+
+## The main quantities
+
+**Choice model.** A logistic mixed model of the core choices: the harder option was chosen or not. Each modality has a baseline, a reward slope (per coin of reward difference) and an effort slope (per 10 points of effort difference). Each participant has an own baseline per modality, an own reward slope and an own effort slope. Reward difference and effort difference are centred at the middle of the offers.
+
+**Cost of effort, k.** The effort slope divided by the reward slope, with the sign turned: the coins that outweigh 10 points of effort. The analysis reports k per modality and the ratio of gripping to tapping with a 95% CI and a test against 1 (delta method on the log scale).
+
+**Rating model.** A linear mixed model of the effort ratings of the familiarisation: modality by effort level, all effects varying between participants.
+
+**Fatigue model.** A linear mixed model of the fatigue ratings: modality, position of the rating within the modality, block and modality order. Each rating is on the participant's own range (0 = own lowest, 1 = own highest rating).
+
+The report marks a model whose fit is singular or did not converge. This happens with few participants.
+
+## Two more commands
+
+They use data that are not your own, so they are not part of the main run.
+
+- `python hewitt_reanalysis.py PATH/TO/HEWITT_DATA` fits the linear-cost model and the model with two weights to the published data of Hewitt et al. (2025). The docstring of the file names the source and the files the folder must hold.
+- `python population_comparison.py PATH/TO/MY/DATA --reference REFERENCE.csv` compares the sample (age, sex, grip strength) with a reference population. The docstring describes the reference file. Grip strength in kg needs `--units-per-kg`; without it the comparison uses ratios that have no unit.
+
+## The code
+
+| File | Does |
+|---|---|
+| `analyse.py` | the command above |
+| `analysis.ipynb` | the same in a notebook: set `DATA` in the second cell and run all cells |
+| `thesis/` | the result notebooks of the thesis (need the thesis project) |
+| `effort/__init__.py` | `run()`: reads the data and runs the sections |
+| `effort/data.py` | reads the uploads or the tables and prepares the data sets of the models |
+| `effort/common.R` | start of every R script: packages, the choice model, the cost of effort |
+| `effort/sections/` | the sections |
+| `effort/figures.py`, `effort/report.py` | figure style and the four basic figures; the HTML helpers |
+| `effort/extras/` | code of the two extra commands |
+| `make_example_data.py` | writes the simulated `example_data/` |
+
+From Python: `from effort import run; r = run('PATH/TO/MY/DATA')`. `r['results']` holds the numbers by section, `r['figures']` the figures.
+
+To add an analysis, write `effort/sections/<name>.py` with `TITLE` and `run(ctx)` and add the name to `ORDER`.
+
+## Checked against the thesis
+
+Run on the thesis data (31 participants), the pipeline gives the reported values of the choice model, k and the ratio (1.55 [1.09, 2.21]), the rating model and the fatigue model to all digits, from the tables and from the uploads. The other sections agree with the thesis with these exceptions:
+
+- Confidence limits and p values of some secondary models differ in the last printed digit (fatigue tertiles, cost shape, first modality only). The estimates agree.
+- The gripping part of the time and intensity analysis agrees when the data are uploads; from tables without the force trace it uses the trial duration and the mean held force, and the numbers differ.
+- The simulation of the cost shape runs 100 data sets, the thesis 150.
+- Corrections made by hand in the thesis data (one questionnaire, one tapping calibration taken from a restarted run) are not in the uploads. Apply them in the tables.
+
+## Limits
+
+- The analysis compares the two modalities of the app, `tap` and `grip`. Each participant needs choices in both.
+- Exclusions that rest on notes of the experimenter (doubts about a calibration) cannot be computed; use `--exclude`.

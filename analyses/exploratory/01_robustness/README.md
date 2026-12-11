@@ -2,7 +2,7 @@
 
 **Question.** Does the ratio k_grip/k_tap hold across 17 variants (task order, fatigue, trial position, presentation, capacity, previous failure, questionnaire measures, sex, age) of RV2-RV4, and how do slopes differ between order groups?
 
-**Thesis.** Section 4.8 (figure: `base/07_figures`, Fig. 4.8)
+**Thesis.** Section 3.4; Appendix B.3 (figure of an earlier draft: `base/07_figures`, `robustness_forest`)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

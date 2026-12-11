@@ -2,7 +2,7 @@
 
 **Question.** How did reported fatigue develop by task and task order, absolute and relative to each person's minimum, in familiarisation vs choice, at the task switch, and with elapsed time?
 
-**Thesis.** Section 4.10 (figures: `07_figures`, Figs. 4.10-4.11)
+**Thesis.** Section 3.7; Appendix C.4 (figures of an earlier draft: `07_figures`, `fatigue_by_order` and `fatigue_relative_timing`; cf. Figs. A.6-A.8)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

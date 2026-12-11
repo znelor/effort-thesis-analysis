@@ -2,7 +2,7 @@
 
 **Question.** How much did absolute grip and tapping capacity vary, how did they relate to sex, hand span, and each other, and do person-level characteristics predict choices or k (Holm-corrected correlation family)? Also compensation descriptives (Methods 3.1).
 
-**Thesis.** Sections 3.1 and 4.12 (figure: `base/07_figures`, Fig. 4.13)
+**Thesis.** Section 2.1; Appendix A.1 (figure of an earlier draft: `base/07_figures`, `capacity_person`; cf. Fig. A.2)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

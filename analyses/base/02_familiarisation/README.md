@@ -2,13 +2,13 @@
 
 **Question.** How did effort ratings, execution time, tapping rate, realised intensity, and success depend on task and displayed target level, also controlling for capacity (Holm-corrected grip-tapping contrasts per level)?
 
-**Thesis.** Sections 4.2-4.3; Tables 4.1-4.2 (figures: `07_figures`, Figs. 4.1-4.2)
+**Thesis.** Sections 3.1, 3.5 and 3.6 (figures of an earlier draft: `07_figures`, `effort_ratings` and `familiarisation_subj_obj`)
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 
-- `ratings_execution.R` - ratings and execution by target level and task (Table 4.1)
+- `ratings_execution.R` - ratings and execution by target level and task
   `Rscript analyses/base/02_familiarisation/ratings_execution.R`
-- `subjective_objective.R` - subjective vs objective demand: mixed models and Holm-corrected contrasts per level (Table 4.2)
+- `subjective_objective.R` - subjective vs objective demand: mixed models and Holm-corrected contrasts per level
   `Rscript analyses/base/02_familiarisation/subjective_objective.R`
 - `success_sensitivity.R` - success model with and without capacity covariates; run after `subjective_objective.R`
   `Rscript analyses/base/02_familiarisation/success_sensitivity.R`

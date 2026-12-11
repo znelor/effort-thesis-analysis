@@ -2,7 +2,7 @@
 
 **Question.** Do the key results change when participants with experimenter notes are excluded? Sets (effortlib::quality_flag_sets(), from `<data>/experimenter_log.csv`; the notes stay in that git-ignored file): (a) 99023; (b) calibration-related notes: 99002, 99006, 99013, 99023; (c) all participants with a note (8).
 
-**Thesis.** Sections 4.1, 4.8 and 5.5
+**Thesis.** Sections 2.1 and 3.4; Appendix B.3; Discussion 4.10
 
 **Scripts** (run from anywhere; outputs go to `out/` in this folder, which is git-ignored):
 

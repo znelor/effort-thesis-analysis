@@ -12,7 +12,9 @@ data/*
 *.rda
 *.csv
 !**/example*.csv
+!notebooks/example_data/*.csv
 cache/
+effort_results/
 
 # ---- Outputs ----
 **/out/
