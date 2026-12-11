@@ -15,6 +15,8 @@ analyses/base/        core thesis analyses (cohort, familiarisation, H1-H3 choic
 analyses/exploratory/ robustness, bootstrap, per-person, SV models, execution, capacity, sensitivity, sampling rate
                       each analysis folder: README (question, inputs, outputs, thesis section), script(s), out/ (git-ignored)
 analyses/setup.R  sourced by every R script: loads effortlib from this repository, sets the theme, defines out/ and figs
+notebooks/        result notebooks: one per Results/Appendix section, thesis text next to the computed values and the figure code
+                  (read the files of the thesis project; see notebooks/README.md)
 output/           figures only (PDF/PNG/SVG), same structure as analyses/: output/base/<analysis>/, output/exploratory/<analysis>/
 data/             put the data here (git-ignored except README.md) - see data/README.md
 config.yml        data folder and data layout settings
