@@ -6,7 +6,7 @@ import pandas as pd
 from scipy import stats
 
 from .. import Section, figures, report as rp
-from ..figures import COL, GREY, INK, MARK, NAME, TASKS
+from ..figures import INK, NAME, TASKS
 from .choices import paired_t
 
 TITLE = 'Effort ratings: per level, per participant, and choices in felt effort'
@@ -64,44 +64,6 @@ def ratings_and_choices(r, core):
                'min_detectable_rho': np.tanh((stats.norm.ppf(.975) + stats.norm.ppf(.8)) * np.sqrt(1.06 / (len(d) - 3)))}   # 80% power, two-sided .05
 
 
-def _marks(a, levels, p, y, colour, sig_colour=None):
-    """A star (p < .05) or n.s. above every level."""
-    for level, pv in zip(levels, p):
-        sig = pv < .05
-        a.text(level, y, '*' if sig else 'n.s.', ha='center', va='bottom', fontsize=11 if sig else 8, fontweight='bold' if sig else None,
-               color=(sig_colour or colour) if sig else colour)
-
-
-def fig_levels(wide, model, per_level, minus, centre):
-    """A: rating per effort level (thin: participants, dots: means, lines: rating model; marks: modality difference).
-    B: rating minus effort level, mean with 95% CI; marks per modality: difference from zero."""
-    b = {f['term']: f['est'] for f in model['fixed']}; levels = np.array(sorted(wide.columns)); step = np.diff(levels).min() if len(levels) > 1 else 10
-    lim = (levels[0] - step / 2, levels[-1] + step / 2)
-    with plt.rc_context(figures.STYLE):
-        fig, (a, c) = plt.subplots(1, 2, figsize=(10.2, 4.5), gridspec_kw={'wspace': .27})
-        top = max(100, np.nanmax(wide.values))
-        for t in TASKS:
-            w = wide.xs(t, level='modality'); grip = int(t == 'grip'); x = (levels[[0, -1]] - centre) / 10
-            a.plot(w.columns, w.T, color=COL[t], lw=.6, alpha=.12, zorder=1)
-            a.scatter(w.columns, w.mean(), color=COL[t], marker=MARK[t], s=36, edgecolors='white', zorder=4)
-            a.plot(levels[[0, -1]], b['(Intercept)'] + grip * b['modalitygrip'] + (b['level_c'] + grip * b['modalitygrip:level_c']) * x,
-                   color=COL[t], lw=2.6, zorder=3, label=f'{NAME[t]} (rating model)')
-        a.plot(lim, lim, ls=':', color=GREY, lw=1)
-        _marks(a, [r['level'] for r in per_level], [r['p_holm'] for r in per_level], top * 1.02, GREY, INK)
-        a.set(title='A', xticks=levels, xlim=lim, ylim=(0, top * 1.12), xlabel=figures.X_LEVEL, ylabel='Effort rating'); a.legend(loc='lower right', fontsize=9)
-
-        c.axhline(0, ls=':', color=GREY, lw=1)
-        ends = [v for t in TASKS for v in (*(minus[t]['lo']), *(minus[t]['hi']))]; low, high = min(ends), max(ends); span = high - low
-        for i, (t, dx) in enumerate(zip(TASKS, (-.08 * step, .08 * step))):
-            m = minus[t]
-            c.errorbar(m.level + dx, m['mean'], yerr=[m['mean'] - m.lo, m.hi - m['mean']], color=COL[t], marker=MARK[t], lw=2, ms=6, mec='white',
-                       capsize=3, elinewidth=1.1, label=NAME[t])
-            _marks(c, m.level, m.p_holm, high + (.16 - .1 * i) * span, COL[t])
-        c.set(title='B', xticks=levels, xlim=lim, ylim=(low - .08 * span, high + .28 * span), xlabel=figures.X_LEVEL, ylabel='Effort rating − effort level (points)')
-        c.legend(loc='lower left', fontsize=9)
-    return fig
-
-
 def fig_choices(d, line):
     """Rating difference against choice difference per participant, with the least-squares line and its 95% band."""
     n = len(d); x = np.linspace(d.felt.min() - 2, d.felt.max() + 2, 50); y = line['gap_at_equal_rating'] + line['slope'] * x
@@ -134,7 +96,7 @@ def run(ctx):
     res = {'per_level': m['per_level'], 'rating_minus_level': {t: minus[t].to_dict('records') for t in TASKS},
            'participants': {'n': len(lines), 'rises_with_level': {t: int((lines['rho'][t] > 0).sum()) for t in TASKS},
                             'middle_level': sign_test(lines['middle'].grip - lines['middle'].tap), 'slope': sign_test(lines['slope'].grip - lines['slope'].tap)}}
-    figs = {'rating_levels': fig_levels(wide, ctx.results['ratings'], m['per_level'], minus, centre)}
+    figs = {}
 
     html = rp.h3('Modality difference per effort level')
     html += rp.note('Gripping minus tapping at each effort level, estimated from the rating model (t tests with Satterthwaite degrees of freedom; '
@@ -147,9 +109,6 @@ def run(ctx):
     cells = lambda x: (f"{rp.num(x['mean'], 1)} [{rp.num(x['lo'], 1)}, {rp.num(x['hi'], 1)}]", rp.num(x['t']), _p(x['p_holm']), rp.num(x['d']))
     html += rp.table(['Effort level (%)', *(f'{NAME[t]}: {c}' for t in TASKS for c in ('mean [95% CI]', 't', 'p (Holm)', 'd'))],
                      [(f"{a['level']:g}", *cells(a), *cells(b)) for a, b in zip(*(res['rating_minus_level'][t] for t in TASKS))])
-    html += '{fig:rating_levels}' + rp.note('A: thin lines are participants, symbols the means over participants, thick lines the rating model; the dotted line '
-                                            'marks a rating equal to the level. The marks at the top give the modality difference at that level. B: mean with 95% CI '
-                                            'over participants; the marks, one row per modality, give the difference from zero. * p &lt; .05 (Holm-corrected); n.s., not significant.')
 
     pt = res['participants']; mid, slope = pt['middle_level'], pt['slope']
     html += rp.h3('Ratings per participant')

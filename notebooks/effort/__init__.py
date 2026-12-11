@@ -26,12 +26,12 @@ from .sections import ORDER
 
 HERE = Path(__file__).resolve().parent
 
-# Figure of the run -> number of the figure in the thesis that it reproduces ('cf.' where it shows the same thing
-# in a different layout). A figure without an entry has no counterpart in the thesis.
+# Figure of the run -> number of the figure in the thesis that it reproduces. Only these figures are kept: a figure a
+# section draws that is not in the thesis is closed and neither saved nor shown.
 THESIS_FIGURES = {
     'calibration_checks': '3.1', 'choice_model': '3.2', 'level_changed': '3.3', 'effort_ratings': '3.4',
     'fatigue_tertiles': '3.5', 'ceiling': '3.6', 'cost_shape': '3.7',
-    'cost_per_person': 'A.1', 'calibration': 'A.2', 'rating_levels': 'cf. 3.4 and A.3', 'felt_effort': 'A.5',
+    'cost_per_person': 'A.1', 'calibration': 'A.2', 'felt_effort': 'A.5',
     'fatigue': 'A.6 and A.7', 'fatigue_switch': 'A.8', 'cost_shape_participants': 'A.10', 'choice_heatmap': 'A.11',
     'fit_grid': 'A.12', 'model_overview': 'A.13', 'time_intensity_prices': 'C.1',
 }
@@ -39,18 +39,12 @@ THESIS_FIGURES = {
 
 def figure_file(name):
     """File name of a figure: the thesis number first, so that the files sort as in the thesis."""
-    number = THESIS_FIGURES.get(name)
-    if number is None:
-        return f'other_{name}'
-    first = number.replace('cf. ', '').split(' ')[0]
-    return f'fig{first}_{name}'
+    return f"fig{THESIS_FIGURES[name].split(' ')[0]}_{name}"
 
 
 def figure_label(name):
-    number = THESIS_FIGURES.get(name)
-    if number is None:
-        return 'Not a figure of the thesis.'
-    return f'Thesis: {number}.' if number.startswith('cf.') else f"Thesis: Figure{'s' if ' and ' in number else ''} {number}."
+    number = THESIS_FIGURES[name]
+    return f"Figure{'s' if ' and ' in number else ''} {number}"
 
 
 @dataclass
@@ -187,11 +181,14 @@ def run(data_folder, out=None, min_id=None, exclude=(), rscript=None, show=False
         ctx.results[name] = plain(section.results)
         html = section.html
         for fig_name, fig in section.figures.items():
+            if fig_name not in THESIS_FIGURES:                         # not a figure of the thesis
+                matplotlib.pyplot.close(fig); html = html.replace(f'{{fig:{fig_name}}}', '')
+                continue
             n_fig += 1; file = figure_file(fig_name)
             fig.savefig(out / 'figures' / f'{file}.png', dpi=200, bbox_inches='tight')
             fig.savefig(out / 'figures' / f'{file}.pdf', bbox_inches='tight')
             figures[file] = fig
-            tag = report.figure(out / 'figures', file) + report.note(figure_label(fig_name))
+            tag = report.figure(out / 'figures', file) + report.note(f'Thesis: {figure_label(fig_name)}.')
             html = html.replace(f'{{fig:{fig_name}}}', tag) if f'{{fig:{fig_name}}}' in html else html + tag
         parts.append((mod.TITLE, html))
 

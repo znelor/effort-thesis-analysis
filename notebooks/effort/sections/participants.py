@@ -1,5 +1,4 @@
 """Cost of effort per participant, and whether participant measures relate to it (participants.R)."""
-import textwrap
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -71,37 +70,6 @@ def cost_figure(k):
     return fig
 
 
-def measures_figure(m, label, k, rows):
-    """One panel per body measure: the measure against k of each participant, per modality."""
-    shown = [c for c in BODY if c in m]
-    rho = {r['name']: r for r in rows}
-    with plt.rc_context(figures.STYLE):
-        cols = min(len(shown), 3); lines = -(-len(shown) // cols)
-        fig, ax = plt.subplots(lines, cols, figsize=(3.1 * cols + .6, 3.5 * lines), sharey=True, squeeze=False)
-        for a in ax.flat[len(shown):]:
-            a.axis('off')
-        for a, c in zip(ax.flat, shown):
-            two = m[c].dropna().nunique() == 2                          # two groups: spread the points sideways
-            for t, side in zip(data.MODALITIES, (-.12, .12)):
-                y = k.loc[k[f'valid_{t}'], f'k_{t}']; x = m[c].reindex(y.index)
-                x = x + side + np.random.default_rng(1).uniform(-.07, .07, len(x)) if two else x
-                r = rho[c][t]['rho']
-                a.scatter(x, y, s=20, color=figures.COL[t], marker=figures.MARK[t], alpha=.65, lw=0,
-                          label=f"{figures.NAME[t]}, ρ = {'–' if r is None else rp.num(round(r, 2) + 0)}")
-            a.set_yscale('log'); a.set_xlabel(textwrap.fill(label[c], 24), fontsize=10); a.legend(loc='upper left', fontsize=8, handletextpad=.1, borderpad=0)
-            if two:
-                a.set_xticks([0, 1]); a.set_xlim(-.6, 1.6)
-            else:
-                a.locator_params(axis='x', nbins=4)
-        for a in ax[:, 0]:
-            a.set_ylabel('k (coins per 10 points)')
-        low, high = a.get_ylim(); a.set_ylim(low, high * (high / low) ** .22)                         # room for the legends
-        ticks = [t for t in 4.0 ** np.arange(-6, 8) if low <= t <= high]
-        a.set_yticks(ticks); a.set_yticklabels([f'{t:g}' for t in ticks]); a.minorticks_off()
-        fig.tight_layout()
-    return fig
-
-
 def run(ctx):
     m, label = measures(ctx)
     m.rename_axis('id').to_csv(ctx.models / 'participant_measures.csv')
@@ -159,7 +127,4 @@ def run(ctx):
         else:
             text += ' With --full, each measure is also added to the choice model and tested (one model per measure).'
         html += rp.note(text)
-        if any(c in m for c in BODY):
-            figs['participant_measures'] = measures_figure(m, label, k, rows)
-            html += '{fig:participant_measures}' + rp.note('One point per participant and modality: the measure against the k of the participant (logarithmic axis).')
     return Section(res, figs, html)

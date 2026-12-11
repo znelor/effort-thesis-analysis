@@ -1,10 +1,10 @@
 # Notebooks: the thesis analyses on your own data
 
-This folder runs every analysis of the thesis on a data set of the effort app (tapping on the phone and gripping the handheld gripper) and draws the figures under their thesis numbers. There are two ways in:
+This folder holds only what is in the thesis: its analyses, run on a data set of the effort app (tapping on the phone and gripping the handheld gripper), with the figures of the thesis under their thesis numbers. There are two ways in:
 
 | | For | Needs |
 |---|---|---|
-| [`analysis.ipynb`](analysis.ipynb) | **your own data**, as JSON uploads of the app or as CSV tables | the data and the setup below |
+| [`analysis.ipynb`](analysis.ipynb) | **your own data**, as JSON uploads of the app or as CSV tables; follows the thesis section by section (2.1, 3.1 to 3.9, Appendices A to C) | the data and the setup below |
 | [`thesis/`](thesis/README.md) | the reported values of the thesis, section by section, each printed value next to the computed one | the files of the thesis project (not public) |
 
 ## Quick start
@@ -12,7 +12,7 @@ This folder runs every analysis of the thesis on a data set of the effort app (t
 1. Install Python 3.10 or newer and R 4 or newer (see [What you need](#what-you-need)), then in this folder: `pip install -r requirements.txt jupyter`, and in R: `install.packages(c("lme4", "lmerTest", "jsonlite"))`.
 2. Put your data in one folder: the JSON uploads of the app (`.json` or `.json.gz`, one file per run) **or** the CSV tables (see [Your data](#your-data)).
 3. Open the notebook: `jupyter notebook analysis.ipynb`. Set `DATA` in the second cell to your folder and choose *Run All*.
-4. The notebook shows the numbers and the figures in the order of the thesis. Everything is also saved to `effort_results/` next to your data folder; open `effort_results/report.html` for the full report.
+4. The notebook goes through the thesis section by section and shows the numbers and figures of each. Everything is also saved to `effort_results/` next to your data folder; open `effort_results/report.html` for the full report.
 
 Without data of your own, leave `DATA = 'example_data'` (24 simulated participants, CSV). The same run without Jupyter:
 
@@ -53,13 +53,13 @@ A measure the app does not record (hand span, for example) can be added as rows 
 |---|---|
 | `report.html` | all sections with their numbers and figures |
 | `results.json` | every number of the report, by section |
-| `figures/` | the figures as PNG and PDF, named by their thesis number (`fig3.2_choice_model.png`); `other_*` has no counterpart in the thesis |
+| `figures/` | the figures as PNG and PDF, named by their thesis number (`fig3.2_choice_model.png`); only figures of the thesis are drawn |
 | `tables/` | the tables built from your data |
 | `models/` | the data sets the models were fitted on and the model output |
 
 ## Figures by thesis number
 
-The numbers follow the thesis. Where a figure shows the same thing in a different layout, the table says *cf.*
+The numbers follow the thesis. The run draws no figure that is not in the thesis.
 
 | Thesis | Figure of the run | Section |
 |---|---|---|
@@ -68,13 +68,13 @@ The numbers follow the thesis. Where a figure shows the same thing in a differen
 | 3.1 | `calibration_checks` | calibration_checks |
 | 3.2 | `choice_model` | choice_model |
 | 3.3 | `level_changed` | execution (needs time and force per trial; complete with the JSON uploads) |
-| 3.4 | `effort_ratings`; cf. `rating_levels` | ratings, ratings_checks |
+| 3.4 | `effort_ratings` | ratings |
 | 3.5 | `fatigue_tertiles` | fatigue_checks |
 | 3.6 | `ceiling` | ceiling |
 | 3.7 | `cost_shape` | cost_shape |
 | A.1 | `cost_per_person` | participants |
 | A.2 | `calibration` | calibration |
-| A.3, A.4 | not drawn (cf. `rating_levels`, `effort_ratings`) | |
+| A.3, A.4 | not drawn | |
 | A.5 | `felt_effort` | ratings_checks |
 | A.6, A.7 | `fatigue` (panels A and B) | fatigue |
 | A.8 | `fatigue_switch` | fatigue_checks |
@@ -106,7 +106,7 @@ Each section is one file in `effort/sections/` (with an `.R` file of the same na
 | `cost_shape` | linear cost against a curved cost and against separate weights for the two options |
 | `cost_shape_full` | only with `--full`: fit grid, power per modality, held-out predictions, simulation |
 | `response_times` | decision times per modality |
-| `participants` | cost of effort per participant; participant measures against the cost of effort |
+| `participants` | cost of effort per participant (Appendix C.3); participant measures against the cost of effort |
 | `overview` | the cost ratio under every model of the run, side by side |
 
 A section that the data do not allow is left out. This happens with tables that lack columns (decision times, force, tap intervals) and with studies that did not ask a questionnaire.
