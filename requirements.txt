@@ -1,4 +1,0 @@
-# Python analyses (11_sv_models, 13_sampling_rate) - versions used for the thesis
-numpy==2.5.3
-scipy==1.18.1
-pandas==3.0.6

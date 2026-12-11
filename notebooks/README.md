@@ -123,12 +123,13 @@ A section that the data do not allow is left out. This happens with tables that 
 
 The report marks a model whose fit is singular or did not converge. This happens with few participants.
 
-## Two more commands
+## Three more commands
 
-They use data that are not your own, so they are not part of the main run.
+They are not part of the main run: two use data that are not your own, one needs the force samples of the JSON uploads.
 
-- `python hewitt_reanalysis.py PATH/TO/HEWITT_DATA` fits the linear-cost model and the model with two weights to the published data of Hewitt et al. (2025). The docstring of the file names the source and the files the folder must hold.
-- `python population_comparison.py PATH/TO/MY/DATA --reference REFERENCE.csv` compares the sample (age, sex, grip strength) with a reference population. The docstring describes the reference file. Grip strength in kg needs `--units-per-kg`; without it the comparison uses ratios that have no unit.
+- `python sampling_rate.py PATH/TO/UPLOADS` (Section 2.3.1): the interval between stored samples of the gripper (median over all intervals; 12.5 ms in the thesis), and per run the lost and duplicate samples.
+- `python hewitt_reanalysis.py PATH/TO/HEWITT_DATA` (Appendix A.1) fits the linear-cost model and the model with two weights to the published data of Hewitt et al. (2025). The docstring of the file names the source and the files the folder must hold.
+- `python population_comparison.py PATH/TO/MY/DATA --reference REFERENCE.csv` (Figure 2.1) compares the sample (age, sex, grip strength) with a reference population. The docstring describes the reference file. Grip strength in kg needs `--units-per-kg`; without it the comparison uses ratios that have no unit.
 
 ## The code
 
@@ -142,7 +143,8 @@ They use data that are not your own, so they are not part of the main run.
 | `effort/common.R` | start of every R script: packages, the choice model, the cost of effort |
 | `effort/sections/` | the sections |
 | `effort/figures.py`, `effort/report.py` | figure style and the four basic figures; the HTML helpers |
-| `effort/extras/` | code of the two extra commands |
+| `effort/extras/` | code of `hewitt_reanalysis.py` and `population_comparison.py` |
+| `sampling_rate.py` | sampling rate of the gripper |
 | `make_example_data.py` | writes the simulated `example_data/` |
 
 From Python: `from effort import run; r = run('PATH/TO/MY/DATA')`. `r['results']` holds the numbers by section, `r['figures']` the figures.

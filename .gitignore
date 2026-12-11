@@ -1,7 +1,5 @@
 # ---- Data: never commit participant data (raw or derived) ----
-data/*
-!data/.gitkeep
-!data/README.md
+data/
 *.sqlite
 *.sqlite3
 *.db
@@ -21,14 +19,7 @@ effort_results/
 *.pdf
 *.png
 Rplots.pdf
-# output/ mirrors analyses/ and holds the figures only (PDF/PNG/SVG); nothing else in it is tracked
-output/**
-!output/**/
-!output/**/*.png
-!output/**/*.pdf
-!output/**/*.svg
-!output/**/.gitkeep
-!output/README.md
+sampling_rate.csv
 
 # ---- Environments / tooling ----
 .venv/
