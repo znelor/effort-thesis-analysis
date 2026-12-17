@@ -176,7 +176,8 @@ def fatigue(f):
     A: course over the session per modality order. B: course within a modality block."""
     switch = f.loc[f.block == 1, 'rating_no'].max() + .5
     with plt.rc_context(STYLE):
-        fig, (a, b) = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw={'width_ratios': (1.7, 1)})
+        course, a = plt.subplots(figsize=(7.6, 4), layout='constrained')
+        position, b = plt.subplots(figsize=(6, 4), layout='constrained')
         for o, colour in (('tap_first', COL['tap']), ('grip_first', COL['grip'])):
             w = f[f.order == o].pivot_table(index='id', columns='rating_no', values='own_range')
             if len(w):
@@ -184,10 +185,78 @@ def fatigue(f):
                 a.fill_between(m.index, m - ci, m + ci, color=colour, alpha=.14, lw=0)
                 a.plot(m.index, m, color=colour, marker='o', ms=4.5, lw=2, label=f'{ORDER_NAME[o]} (n = {len(w)})')
         a.axvline(switch, color=INK, lw=1, ls='--'); a.text(switch + .2, .02, 'modality switch', fontsize=9.5, va='bottom')
-        a.set(title='A', xlabel='Fatigue rating number', ylabel='Fatigue (own range)', ylim=(0, 1)); a.legend(loc='upper left')
+        a.set(xlabel='Fatigue rating number', ylabel='Fatigue (own range)', ylim=(0, 1)); a.legend(loc='upper left')
         for t, dx in zip(TASKS, (-.12, .12)):
             m, ci = mean_ci(f[f.modality == t].pivot_table(index='id', columns='position', values='own_range'))
             b.errorbar(m.index + dx, m, yerr=ci, color=COL[t], marker=MARK[t], ms=5.5, mec='white', capsize=2.5, lw=2, label=NAME[t])
-        b.set(title='B', xlabel='Rating number within the modality', ylabel='Fatigue (own range)', ylim=(0, 1)); b.legend(loc='upper left')
-        fig.tight_layout()
-    return fig
+        b.set(xlabel='Rating number within the modality', ylabel='Fatigue (own range)', ylim=(0, 1)); b.legend(loc='upper left')
+    return {'fatigue_course': course, 'fatigue_position': position}
+
+
+def rating_appendix(r):
+    """A.3 and A.4 use one mean rating per participant, modality and level."""
+    from matplotlib.patches import Patch
+    means = r.groupby(['id', 'modality', 'level'], observed=True).rating.mean().dropna()
+    levels = sorted(means.index.get_level_values('level').unique())
+    panels = {}
+    if len(levels) < 2:
+        return panels
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(7.6, 4.6))
+        ax.plot(levels, levels, ':', color=GREY)
+        dx = min(np.diff(levels)) * .17
+        handles = []
+        fits = {}
+        for task, offset in zip(TASKS, (-dx, dx)):
+            w = means.xs(task, level='modality').unstack()
+            color = COL[task]
+            ax.boxplot([w[k].dropna() for k in w], positions=w.columns + offset, widths=1.65*dx,
+                       patch_artist=True, manage_ticks=False, boxprops=dict(facecolor=color, alpha=.35),
+                       medianprops=dict(color=color, lw=2), flierprops=dict(marker='o', markersize=3))
+            handles.append(Patch(facecolor=color, alpha=.5, label=f'{NAME[task]} (n = {len(w)})'))
+            fits[task] = {}
+            for pid, row in w.iterrows():
+                values = row.dropna()
+                if len(values) >= 2:
+                    slope, at50 = np.polyfit((values.index - 50) / 10, values, 1)
+                    fits[task][pid] = np.array([at50, slope])
+        ax.set(xticks=levels, xlabel=X_LEVEL, ylabel='Effort rating')
+        ax.legend(handles=handles, ncol=2, loc='upper left')
+        panels['rating_boxplot'] = fig
+        ids = fits['tap'].keys() & fits['grip'].keys()
+        if ids:
+            diff = np.array([fits['grip'][k] - fits['tap'][k] for k in ids])
+            fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3), layout='constrained')
+            for ax, values, title, unit in zip(axes, diff.T, ['A   Rating at 50%', 'B   Rating slope'],
+                                                 ['rating points', 'rating points per 10 points']):
+                d = np.sort(values)
+                ax.axhline(0, color=GREY, lw=1)
+                ax.axhline(np.median(d), color=INK, ls='--', lw=1)
+                ax.scatter(range(len(d)), d, c=np.where(d > 0, COL['grip'], COL['tap']), zorder=3)
+                ax.set(title=title, ylabel=f'Gripping − tapping ({unit})', xticks=[],
+                       xlabel=f'Participants, sorted ({sum(d > 0)} of {len(d)} positive)')
+            panels['rating_individuals'] = fig
+    return panels
+
+
+def weight_plot(weights):
+    """A.9. Estimated absolute cost of increasing either option by 10 points."""
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(6, 4))
+        for task, dx in zip(TASKS, (-.18, .18)):
+            for j, key in enumerate(('hard', 'easy')):
+                w = weights[task][key]
+                x, v = j + dx, w['est']
+                if v is None:
+                    ax.text(x, 0, 'n/a', ha='center')
+                    continue
+                ax.bar(x, v, width=.33, color=COL[task], label=NAME[task] if j == 0 else None)
+                top = v
+                if w['lo'] is not None and w['hi'] is not None:
+                    ax.errorbar(x, v, yerr=[[v-w['lo']], [w['hi']-v]], color=INK, capsize=3)
+                    top = w['hi']
+                ax.annotate(f'{v:.2f}', (x, top), xytext=(0, 5), textcoords='offset points', ha='center')
+        ax.margins(y=.16)
+        ax.set(xticks=[0, 1], xticklabels=['Harder option', 'Easier option'], ylabel='Cost weight (coins per 10 points)')
+        ax.legend(loc='lower center', bbox_to_anchor=(.5, 1), ncol=2)
+        return fig

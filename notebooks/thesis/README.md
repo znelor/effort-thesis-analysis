@@ -22,10 +22,15 @@ Every notebook starts with `from thesis_lib import *`. `thesis_lib.py` is the on
 | `14_fatigue_item` | Appendix C.4, fatigue rating and final questionnaire | none (from the data) |  |
 | `15_hewitt_reanalysis` | Appendix A.1, reanalysis of published data | `upstream/hewitt_models.R` (data in the main project) |  |
 | `16_sample_vs_population` | Methods 2.1, participants | `reference_population.py` | 2.1 `sample_vs_population` |
+| 17_hewitt_effort_sensitivity | Sections 3.4 and 4.3, Appendix B.6 | hewitt_sensitivity.py | A.14 |
+
+## Figure A.14
+
+Notebook 17 is independent of the original project layout. By default it redraws Figure A.14 using aggregate posterior summaries in example_thesis_estimates.csv. For a fresh fit supply the original study tables and the published Hewitt files as described in the notebook. The paired comparisons are reported separately.
 
 ## Where the data come from
 
-The notebooks read the files of the thesis project (`1_data/analysis_tables`, `2_analysis/models`, `2_analysis/model_output`), which are not in this repository. Set `EFFORT_THESIS_ROOT` to the folder of that project before starting Jupyter; without it, `thesis_lib.py` looks in the repository root and says so when the files are missing. To analyse your own data, use [`../analysis.ipynb`](../analysis.ipynb) instead.
+Notebooks 01–16 read the files of the thesis project (`1_data/analysis_tables`, `2_analysis/models`, `2_analysis/model_output`), which are not in this repository. Set `EFFORT_THESIS_ROOT` to the folder of that project before starting Jupyter; without it, `thesis_lib.py` looks in the repository root and says so when the files are missing. To analyse your own data, use [`../analysis.ipynb`](../analysis.ipynb) instead.
 
 ## Saved output and refits
 
@@ -50,4 +55,4 @@ Some output files have no script in this folder; they were written in the main p
 cd notebooks/thesis && for f in *.ipynb; do python3 -m nbconvert --to notebook --execute --inplace "$f"; done
 ```
 
-About one minute. The figure code in the notebooks is a copy of the files in `2_analysis/figures/`; `6_thesis/revision/sync_notebooks_2.py` wrote the text, the figure numbers, the captions and the figure code from the thesis document of 9 December 2026. The thesis calls tapping and gripping the two modalities and reports means and SDs; the notebooks do the same. The models are named as in the thesis (choice model or linear-cost model, rating model, fatigue model); the output files and the R scripts keep the keys `M1`, `M0` and `M2`. The notebooks draw the figures and write no image files. `build_all.sh` and the results document do not use this folder.
+About one minute. The figure code in the notebooks is a copy of the files in `2_analysis/figures/`; `6_thesis/revision/sync_notebooks_2.py` wrote the text, the figure numbers, the captions and the figure code from the thesis document of 9 December 2026. The thesis calls tapping and gripping the two modalities and reports means and SDs; the notebooks do the same. The models are named as in the thesis (choice model or linear-cost model, rating model, fatigue model); the output files and the R scripts keep the keys `M1`, `M0` and `M2`. Notebooks 01–16 display their figures inline. Notebook 17 also saves PDF and PNG files. `build_all.sh` and the results document do not use this folder.

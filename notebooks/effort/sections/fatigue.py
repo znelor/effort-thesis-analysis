@@ -14,6 +14,6 @@ def run(ctx):
     m = ctx.r('fatigue.R')
     html = rp.note("Linear mixed model of the fatigue ratings on each participant's own range (0 = own lowest, 1 = own highest rating; the answer "
                    'before the task counts if it was asked): modality, position of the rating within the modality, block and modality order.')
-    html += rp.model_table(m, TERMS, 3) + rp.fit_note(m) + '{fig:fatigue}'
-    html += rp.note('A: mean with 95% CI per modality order over the session. B: mean with 95% CI per modality over the ratings within a modality.')
-    return Section(m, {'fatigue': figures.fatigue(f)}, html)
+    html += rp.model_table(m, TERMS, 3) + rp.fit_note(m) + '{fig:fatigue_course}{fig:fatigue_position}'
+    html += rp.note('A.6 shows the mean with 95% CI per modality order over the session. A.7 shows the mean with 95% CI per modality over the ratings within a modality.')
+    return Section(m, figures.fatigue(f), html)

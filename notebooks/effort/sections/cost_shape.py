@@ -245,4 +245,4 @@ def run(ctx):
     res.update(participants=who, measures=rho, ratios=res.pop('ratios'))
 
     html += '{fig:choice_heatmap}' + rp.note('Share of harder-option choices (%) for every pair of levels that was offered: per participant first, then the mean over participants.')
-    return Section(res, {'cost_shape': figure(panels, models), 'cost_shape_participants': fig_who, 'choice_heatmap': heatmap(core)}, html)
+    return Section(res, {'cost_shape': figure(panels, models), 'cost_shape_weights': figures.weight_plot(w), 'cost_shape_participants': fig_who, 'choice_heatmap': heatmap(core)}, html)

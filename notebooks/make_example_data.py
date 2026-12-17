@@ -16,6 +16,7 @@ REWARDS, EFFORTS, REPEATS = (1, 2, 3), (20, 30, 40, 50, 60), 4      # core offer
 K = {'tap': 1.0, 'grip': 1.5}                  # simulated effort slope of gripping relative to tapping
 
 rng = np.random.default_rng(SEED)
+movement = np.random.default_rng(SEED + 1)
 out = Path(__file__).resolve().parent / 'example_data'
 out.mkdir(exist_ok=True)
 trials, calibration, fatigue, questionnaire, runs = [], [], [], [], []
@@ -43,8 +44,23 @@ for i in range(N):
         def trial(kind, index, **more):
             global clock, ordinal
             ordinal += 1; begin = clock + pd.Timedelta(seconds=float(rng.uniform(4, 8))); clock = begin + pd.Timedelta(seconds=float(rng.uniform(5, 9)))
+            # Simulate movement separately so the original choices and ratings stay unchanged.
+            fraction = more['selected_effort_pct'] / 100
+            if modality == 'tap':
+                target = calibration[-1]['value'] * fraction
+                count = max(2, int(np.ceil(target)) - int(not more['success']))
+                interval = 10000 / calibration[-1]['value'] * movement.lognormal(0, .09)
+                more.update(target_value=target, tap_count=count, tap_median_iti_ms=interval)
+                seconds = count * interval / 1000
+            else:
+                target = mvc * pct / 100 * fraction
+                seconds = 3 + movement.uniform(.1, .6) + .75 * fraction
+                force = target * movement.uniform(1.02, 1.15)
+                more.update(target_value=target, mean_held_force=force, force_active_s=seconds,
+                            force_active_mean=force)
+            clock = begin + pd.Timedelta(seconds=2 + seconds)
             trials.append({'upload_id': uid, 'overall_ordinal': ordinal, 'modality': modality, 'trial_kind': kind, 'trial_index': index,
-                           'started_at': begin.isoformat(), 'completed_at': clock.isoformat(), 'duration_s': (clock - begin).total_seconds(), **more})
+                           'started_at': begin.isoformat(timespec='microseconds'), 'completed_at': clock.isoformat(timespec='microseconds'), 'duration_s': (clock - begin).total_seconds(), **more})
 
         def ask_fatigue(position):
             value = tired + fatigue_rise * position + (fatigue_grip if modality == 'grip' else 0) + 12 * (block - 1) + rng.normal(0, fatigue_noise)

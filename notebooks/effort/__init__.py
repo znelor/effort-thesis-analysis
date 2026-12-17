@@ -31,8 +31,9 @@ HERE = Path(__file__).resolve().parent
 THESIS_FIGURES = {
     'calibration_checks': '3.1', 'choice_model': '3.2', 'level_changed': '3.3', 'effort_ratings': '3.4',
     'fatigue_tertiles': '3.5', 'ceiling': '3.6', 'cost_shape': '3.7',
+    'rating_boxplot': 'A.3', 'rating_individuals': 'A.4', 'cost_shape_weights': 'A.9',
     'cost_per_person': 'A.1', 'calibration': 'A.2', 'felt_effort': 'A.5',
-    'fatigue': 'A.6 and A.7', 'fatigue_switch': 'A.8', 'cost_shape_participants': 'A.10', 'choice_heatmap': 'A.11',
+    'fatigue_course': 'A.6', 'fatigue_position': 'A.7', 'fatigue_switch': 'A.8', 'cost_shape_participants': 'A.10', 'choice_heatmap': 'A.11',
     'fit_grid': 'A.12', 'model_overview': 'A.13', 'time_intensity_prices': 'C.1',
 }
 
@@ -188,6 +189,8 @@ def run(data_folder, out=None, min_id=None, exclude=(), rscript=None, show=False
             fig.savefig(out / 'figures' / f'{file}.png', dpi=200, bbox_inches='tight')
             fig.savefig(out / 'figures' / f'{file}.pdf', bbox_inches='tight')
             figures[file] = fig
+            if not show:
+                matplotlib.pyplot.close(fig)
             tag = report.figure(out / 'figures', file) + report.note(f'Thesis: {figure_label(fig_name)}.')
             html = html.replace(f'{{fig:{fig_name}}}', tag) if f'{{fig:{fig_name}}}' in html else html + tag
         parts.append((mod.TITLE, html))

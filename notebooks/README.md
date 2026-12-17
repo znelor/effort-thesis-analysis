@@ -64,7 +64,7 @@ The numbers follow the thesis. The run draws no figure that is not in the thesis
 | Thesis | Figure of the run | Section |
 |---|---|---|
 | 2.1 | sample against a reference population | `population_comparison.py` (needs a reference file) |
-| 2.2 to 2.11 | drawings and screenshots of the device and the app | not produced here |
+| 2.2 to 2.11 | session design, device and app images | extract_thesis_figures.py with a thesis PDF |
 | 3.1 | `calibration_checks` | calibration_checks |
 | 3.2 | `choice_model` | choice_model |
 | 3.3 | `level_changed` | execution (needs time and force per trial; complete with the JSON uploads) |
@@ -74,15 +74,16 @@ The numbers follow the thesis. The run draws no figure that is not in the thesis
 | 3.7 | `cost_shape` | cost_shape |
 | A.1 | `cost_per_person` | participants |
 | A.2 | `calibration` | calibration |
-| A.3, A.4 | not drawn | |
+| A.3, A.4 | rating_boxplot, rating_individuals | ratings |
 | A.5 | `felt_effort` | ratings_checks |
-| A.6, A.7 | `fatigue` (panels A and B) | fatigue |
+| A.6, A.7 | `fatigue_course`, `fatigue_position` | fatigue |
 | A.8 | `fatigue_switch` | fatigue_checks |
-| A.9 | not drawn (the weights are in the report and `results.json`) | cost_shape |
+| A.9 | `cost_shape_weights` | cost_shape |
 | A.10 | `cost_shape_participants` | cost_shape |
 | A.11 | `choice_heatmap` | cost_shape |
-| A.12 | `fit_grid` | cost_shape_full (only with `--full`) |
+| A.12 | `fit_grid` | cost_shape_full |
 | A.13 | `model_overview` | overview |
+| A.14 | Study comparison, separate Bayesian fits | thesis/17_hewitt_effort_sensitivity.ipynb |
 | C.1 | `time_intensity_prices` | execution (needs time and force per trial; complete with the JSON uploads) |
 
 ## The sections
@@ -104,7 +105,7 @@ Each section is one file in `effort/sections/` (with an `.R` file of the same na
 | `fatigue_checks` | choices by fatigue tertile, the modality switch, the final questionnaire |
 | `ceiling` | participants who chose the harder option in at least 95% of the choices |
 | `cost_shape` | linear cost against a curved cost and against separate weights for the two options |
-| `cost_shape_full` | only with `--full`: fit grid, power per modality, held-out predictions, simulation |
+| `cost_shape_full` | fit grid by default. With `--full` also power per modality, held-out predictions, simulation |
 | `response_times` | decision times per modality |
 | `participants` | cost of effort per participant (Appendix C.3); participant measures against the cost of effort |
 | `overview` | the cost ratio under every model of the run, side by side |
