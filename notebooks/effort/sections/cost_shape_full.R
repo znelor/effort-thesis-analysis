@@ -96,6 +96,11 @@ res$slopes_per_modality <- c(lrt(fast$two_weights, also$slopes), list(correlatio
 res$squared_term <- lrt(fast$two_weights, also$squared)          # two weights plus the squared level of the harder option
 clock("fit_grid")
 
+if (identical(args[3], "grid")) {
+  stopCluster(cl)
+  save_json(res, "cost_shape_full.json")
+  quit(save = "no", status = 0)
+}
 # ---- 2 the power in each modality alone ----------------------------------------------------------------------------
 res$power_per_modality <- lapply(c(tap = "tap", grip = "grip"), function(modality)
   profile_power(cl, function(p, nAGQ) fit_modality(modality, p, nAGQ))[c("est", "lo", "hi", "at_edge")])

@@ -14,4 +14,7 @@ def run(ctx):
                    f"{rp.num(ctx.centre['level'], 0)} % and in steps of 10 points; all effects vary between participants.")
     html += rp.model_table(m, TERMS) + rp.fit_note(m) + '{fig:effort_ratings}'
     html += rp.note("A: thin lines are participants, points the mean with 95% CI. B: each participant's mean rating in the two modalities.")
-    return Section(m, {'effort_ratings': figures.ratings(ctx.sets['ratings'])}, html)
+    r = ctx.sets['ratings']
+    panels = {'effort_ratings': figures.ratings(r)}
+    panels.update(figures.rating_appendix(r))
+    return Section(m, panels, html)

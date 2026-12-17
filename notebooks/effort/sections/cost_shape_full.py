@@ -1,15 +1,15 @@
 """Shape of the cost, the long runs (cost_shape_full.R): where the fit gain comes from, the power per modality, one cost
-function against separate weights with a simulation, and the prediction of held-out choices. Runs only with --full."""
+function against separate weights with a simulation, and the prediction of held-out choices. Only the grid runs without --full."""
 import matplotlib.pyplot as plt
 import pandas as pd
 
 from .. import Section, figures, report as rp
 from .cost_shape import LABEL
 
-TITLE = 'Shape of the cost: long runs'
+TITLE = 'Shape of the cost: model grid and optional long runs'
 NEEDS = ('choice_model', 'cost_shape')
-SLOW = True
-N_SIM, N_FOLDS = 100, 10                                               # simulated data sets (the thesis: 150); folds within a participant
+SLOW = False
+N_SIM, N_FOLDS = 150, 10                                               # simulated data sets and folds within a participant
 FORMS = [('difference', 'Difference\n(linear cost)'), ('power', 'Power cost'), ('hard_only', 'Level of the\nharder option only'), ('two_weights', 'Two weights')]
 SLOPES = [('E', 'participant slope on the effort difference', '#94A3B8'), ('H', 'participant slope on the level of the harder option', '#0F766E')]
 
@@ -39,8 +39,11 @@ def fit_grid(grid):
 def run(ctx):
     if 'cost_shape' not in ctx.results:
         return None
-    res = ctx.r('cost_shape_full.R', N_SIM, N_FOLDS)
+    res = ctx.r('cost_shape_full.R', N_SIM, N_FOLDS, 'full' if ctx.full else 'grid')
     grid, n = pd.DataFrame(res['grid']), res['n_participants']
+    if not ctx.full:
+        return Section(res, {'fit_grid': fit_grid(grid)}, rp.note(
+            'Fit grid for the eight models. Use --full for simulation and held-out predictions.'))
     chi = lambda t: f"χ²({t['df']}) = {rp.num(t['chisq'], 1)}, {rp.p_html(t['p'])}"
     power = lambda e: f"{rp.num(e['est'])} [{rp.num(e['lo'])}, {rp.num(e['hi'])}]" + (' (the limits reach the end of the grid)' if e['at_edge'] else '')
 

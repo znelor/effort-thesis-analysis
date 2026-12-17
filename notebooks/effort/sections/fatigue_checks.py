@@ -22,7 +22,7 @@ def _p(p):
 
 
 def _time(s):
-    return pd.to_datetime(s, utc=True, format='ISO8601', errors='coerce')
+    return pd.to_datetime(s, utc=True, format='ISO8601', errors='coerce').astype('datetime64[ns, UTC]')
 
 
 # ---------------------------------------------------------------- fatigue and choices
